@@ -1,0 +1,135 @@
+import bcrypt from "bcryptjs";
+import { Request, Response } from "express";
+import jwt from "jsonwebtoken";
+import { Types } from "mongoose";
+import userModel from "../models/user.model";
+
+export const secret = process.env.JWT_SECRET as string;
+const generateToken = (userId: Types.ObjectId) => {
+  return jwt.sign({ id: userId }, secret, {
+    expiresIn: "30d",
+  });
+};
+
+const hashPassword = async (password: string) => {
+  const salt = await bcrypt.genSalt(10);
+  const hashPassword = await bcrypt.hash(password, salt);
+  return hashPassword;
+};
+
+const registerUser = async (req: Request, res: Response) => {
+  try {
+    const { email, password, name, profileImageUrl, adminInviteToken } =
+      req.body;
+
+    // check if user already exist
+    const userExist = await userModel.findOne({ email });
+    if (userExist) {
+      res.status(400).json({ message: "User already exist" });
+    }
+
+    // determine user role and assign if the token is correct
+    let role = "member";
+    if (
+      adminInviteToken &&
+      adminInviteToken === process.env.ADMIN_INVITE_TOKEN
+    ) {
+      role = "admin";
+    }
+
+    // create new user
+    const user = await userModel.create({
+      name,
+      email,
+      password: hashPassword(password),
+      profileImageUrl,
+      role,
+    });
+
+    user.save();
+
+    res.status(200).json({
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      profileImageUrl: user.profileImageUrl,
+      token: generateToken(user._id),
+      role: user?.role,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+
+const loginUser = async (req: Request, res: Response) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await userModel.findOne({ email });
+    if (!user) {
+      res.status(401).json({ message: "Invalid email or password" });
+    } else {
+      const isMatch = await bcrypt.compare(password, user.password);
+      if (!isMatch) {
+        res.status(401).json({ message: "Invalid email or password" });
+      }
+      res.status(200).json({
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        profileImageUrl: user.profileImageUrl,
+        token: generateToken(user._id),
+        role: user?.role,
+      });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+
+const getUserProfile = async (req: Request, res: Response) => {
+  try {
+    const userId = req.cookies.user;
+    const user = await userModel.findById(userId).select("-password");
+
+    if (!user) {
+      res.status(404).json({ message: "User not found" });
+    } else {
+      res.status(200).json({
+        ...user,
+      });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+
+const updateUserProfile = async (req: Request, res: Response) => {
+  try {
+    const userId = req.cookies.user;
+    const user = await userModel.findById(userId).select("-password");
+    const { name, email, password } = req.body;
+    if (!user) {
+      res.status(404).json({ message: "User not found" });
+    } else {
+      user.name = name || user.name;
+      user.email = email || user.email;
+      user.password = password ? await hashPassword(password) : user.password;
+
+      const updatedUser = await user.save();
+
+      res.status(200).json({
+        _id: updatedUser._id,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        profileImageUrl: updatedUser.profileImageUrl,
+        token: generateToken(updatedUser._id),
+        role: updatedUser?.role,
+      });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+
+export { getUserProfile, loginUser, registerUser, updateUserProfile };
