@@ -5,6 +5,8 @@ import express from "express";
 import cors from "cors";
 import { connectDB } from "./config/db";
 import authRoute from "./routes/auth.route";
+import userRoute from "./routes/user.route";
+import taskRoute from './routes/task.route'
 
 const app = express();
 
@@ -27,8 +29,8 @@ app.get("/health", (_, res) => {
   res.status(200).json({ message: "Task Manger API" });
 });
 app.use("/api/auth", authRoute);
-// app.use('/api/admin', require('./routes/admin'))
-// app.use('/api/user', require('./routes/user'))
+app.use('/api/tasks', taskRoute)
+app.use('/api/users', userRoute)
 // app.use('/api/report', require('./routes/user'))
 
 // start server

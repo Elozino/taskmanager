@@ -10,10 +10,12 @@ const protect = async (req: Request, res: Response, next: NextFunction) => {
 
     if (token && token.startsWith("Bearer")) {
       token = token.split(" ")[1];
-      const decode = jwt.verify(token, secret) as {id: string};
-      req.cookies.user = await userModel
-        .findById(decode.id)
-        .select("-password");
+      const decode = jwt.verify(token, secret) as { id: string };
+      const user = await userModel.findById(decode.id).select("-password");
+      if (!user) {
+        res.status(404).json({ message: "User not found" });
+      }
+      (req as any).user = user;
       next();
     } else {
       res.status(401).json({ message: "Not authorized,no token" });
@@ -25,7 +27,9 @@ const protect = async (req: Request, res: Response, next: NextFunction) => {
 
 // admin only routes
 const adminOnly = async (req: Request, res: Response, next: NextFunction) => {
-  if (req.cookies.user.role === "admin") {
+  const user = (req as any).user;
+
+  if (user?.role === "admin") {
     next();
   } else {
     res.status(403).json({ message: "Access denied, admin only" });
@@ -33,4 +37,3 @@ const adminOnly = async (req: Request, res: Response, next: NextFunction) => {
 };
 
 export { adminOnly, protect };
-

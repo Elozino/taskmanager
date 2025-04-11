@@ -1,7 +1,9 @@
 import { IUser } from "./src/types/user.types";
 
-declare namespace express {
-  export interface Request {
-    user?: IUser;
+declare global {
+  namespace Express {
+    interface Request {
+      user?: IUser;
+    }
   }
 }

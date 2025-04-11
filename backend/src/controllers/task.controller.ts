@@ -1,0 +1,195 @@
+import { Request, Response } from "express";
+import taskModel from "../models/task.model";
+
+const getDashboardData = async (req: Request, res: Response) => {
+  try {
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+const getUserDashboardData = async (req: Request, res: Response) => {
+  try {
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+const getTasks = async (req: Request, res: Response) => {
+  try {
+    const { status } = req.query;
+    let filter = {};
+
+    // @ts-expect-error
+    if (status) filter.status = status;
+
+    let tasks;
+
+    if (req?.user?.role === "admin") {
+      tasks = await taskModel
+        .find(filter)
+        .populate("assignedTo", "name, email profileImageUrl");
+    } else {
+      tasks = await taskModel
+        .find({ ...filter, assignedTo: req?.user?.id })
+        .populate("assignedTo", "name, email profileImageUrl");
+    }
+
+    // add completed checklist count to each task
+    tasks = await Promise.all(
+      tasks?.map(async (task) => {
+        const completedChecklistCount = task.todoChecklist.filter(
+          (item) => item.completed
+        ).length;
+        return {
+          ...task.toObject(), // Include all existing task data
+          completedChecklistCount,
+        };
+      })
+    );
+    // summary status count
+    const allTasks = await taskModel.countDocuments(
+      req?.user?.role === "admin" ? {} : { assignedTo: req?.user?.id }
+    );
+
+    const pendingTasks = await taskModel.countDocuments({
+      ...filter,
+      status: "Pending",
+      ...(req?.user?.role === "admin" ? {} : { assignedTo: req?.user?.id }),
+    });
+    const inProgressTasks = await taskModel.countDocuments({
+      ...filter,
+      status: "In progress",
+      ...(req?.user?.role === "admin" ? {} : { assignedTo: req?.user?.id }),
+    });
+    const completedTasks = await taskModel.countDocuments({
+      ...filter,
+      status: "Completed",
+      ...(req?.user?.role === "admin" ? {} : { assignedTo: req?.user?.id }),
+    });
+
+    res.status(200).json({
+      tasks,
+      statusSummary: {
+        all: allTasks,
+        pending: pendingTasks,
+        inProgress: inProgressTasks,
+        completed: completedTasks,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+const getTaskById = async (req: Request, res: Response) => {
+  try {
+    const task = await taskModel
+      .findById(req.params.id)
+      .populate("assignedTo", "name email profileImageUrl");
+
+    if (!task) res.status(404).json({ message: "Task not found" });
+
+    res.status(200).json(task);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+const createTask = async (req: Request, res: Response) => {
+  try {
+    const {
+      title,
+      description,
+      priority,
+      dueDate,
+      assignedTo,
+      attachments,
+      todoChecklist,
+    } = req.body;
+
+    if (!Array.isArray(assignedTo)) {
+      res
+        .status(400)
+        .json({ message: "assignedTo must be an array of user IDs" });
+    }
+
+    const task = await taskModel.create({
+      title,
+      description,
+      priority,
+      dueDate,
+      assignedTo,
+      attachments,
+      todoChecklist,
+    });
+
+    res.status(201).json({ message: "Task created successfully", task });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+const updateTask = async (req: Request, res: Response) => {
+  try {
+    const task = await taskModel.findByIdAndUpdate(req.params.id);
+
+    if (!task) {
+      res.status(404).json({ message: "Task not found" });
+    } else {
+      task.title = req.body.title || task?.title;
+      task.description = req.body.description || task?.description;
+      task.priority = req.body.priority || task?.priority;
+      task.dueDate = req.body.dueDate || task?.dueDate;
+      task.todoChecklist = req.body.todoChecklist || task?.todoChecklist;
+      task.attachment = req.body.attachments || task?.attachment;
+
+      if (req.body.assignedTo) {
+        if (!Array.isArray(req.body?.assignedTo)) {
+          res
+            .status(400)
+            .json({ message: "assignedTo array must be an array of user IDs" });
+        }
+        task.assignedTo = req.body.assignedTo;
+      }
+      const updatedTask = await task?.save();
+      res
+        .status(200)
+        .json({ message: "Task updated successfully", updatedTask });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+const deleteTask = async (req: Request, res: Response) => {
+  try {
+    const task = await taskModel.findById(req?.params?.id);
+    if (!task) {
+      res.status(404).json({ message: "Task not found" });
+    } else {
+      await task.deleteOne();
+      res.status(200).json({ message: "Task deleted successfully" });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+const updateTaskStatus = async (req: Request, res: Response) => {
+  try {
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+const updateTaskChecklist = async (req: Request, res: Response) => {
+  try {
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+
+export {
+  getDashboardData,
+  getUserDashboardData,
+  getTasks,
+  getTaskById,
+  createTask,
+  updateTask,
+  deleteTask,
+  updateTaskStatus,
+  updateTaskChecklist,
+};
