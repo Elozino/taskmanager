@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import taskModel from "../models/task.model";
+import { ObjectId } from "mongoose";
 
 const getDashboardData = async (req: Request, res: Response) => {
   try {
@@ -171,6 +172,28 @@ const deleteTask = async (req: Request, res: Response) => {
 };
 const updateTaskStatus = async (req: Request, res: Response) => {
   try {
+    const task = await taskModel.findById(req.params.id);
+    if (!task) {
+      res.status(404).json({ message: "Task not found" });
+    } else {
+      const isAssigned = task.assignedTo.some(
+        (userId) => userId?.toString() === req.user?.id.toString()
+      );
+
+      if (!isAssigned && req?.user?.role !== "admin") {
+        res
+          .status(403)
+          .json({ message: "You are not authorized to update this task" });
+      }
+      task.status = req.body.status;
+
+      if (task.status === "Completed") {
+        task.todoChecklist.forEach((item) => (item.completed = true));
+        task.progress = 100;
+      }
+
+      await task.save()
+    }
   } catch (error) {
     res.status(500).json({ message: "Server error", error });
   }
