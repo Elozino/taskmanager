@@ -1,15 +1,171 @@
 import { Request, Response } from "express";
 import taskModel from "../models/task.model";
-import { ObjectId } from "mongoose";
+import { ObjectId, Types } from "mongoose";
 
 const getDashboardData = async (req: Request, res: Response) => {
   try {
+    const totalTasks = await taskModel.countDocuments();
+    const pendingTasks = await taskModel.countDocuments({ status: "Pending" });
+    const overdueTasks = await taskModel.countDocuments({
+      status: { $in: ["Completed"] },
+      dueDate: { $lt: new Date() },
+    });
+    const completedTasks = await taskModel.countDocuments({
+      status: "Completed",
+    });
+    const taskStatus = ["In Progress", "Pending", "Completed"];
+
+    const taskDistributionRow = await taskModel.aggregate([
+      // { $match: { status: { $in: taskStatus } } },
+      {
+        $group: {
+          _id: "$status",
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+    const taskDistribution = taskStatus.reduce(
+      (acc: Record<string, number>, status) => {
+        const formattedKey = status.replace(/\s+/g, "");
+        acc[formattedKey] =
+          taskDistributionRow.find((row) => row._id === status)?.count || 0;
+        return acc;
+      },
+      {}
+    );
+
+    taskDistribution["All"] = totalTasks;
+
+    const taskPriorities = ["Low", "Medium", "High"];
+
+    const taskPriorityDistribution = await taskModel.aggregate([
+      {
+        $group: {
+          _id: "$priority",
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
+    const taskPriorityLevels = taskPriorities.reduce(
+      (acc: Record<string, number>, priority) => {
+        const formattedKey = priority.replace(/\s+/g, "");
+        acc[formattedKey] =
+          taskPriorityDistribution.find((row) => row._id === priority)?.count ||
+          0;
+        return acc;
+      },
+      {}
+    );
+
+    const recentTasks = await taskModel
+      .find()
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .select("title status priority dueDate createdAt");
+
+    res.status(200).json({
+      statistics: {
+        totalTasks,
+        pendingTasks,
+        overdueTasks,
+        completedTasks,
+      },
+      chart: {
+        taskDistribution,
+        taskPriorityLevels,
+      },
+      recentTasks,
+    });
   } catch (error) {
     res.status(500).json({ message: "Server error", error });
   }
 };
 const getUserDashboardData = async (req: Request, res: Response) => {
   try {
+    const userId = req?.user?.id;
+
+    const totalTasks = await taskModel.countDocuments({ assignedTo: userId });
+    const pendingTasks = await taskModel.countDocuments({
+      assignedTo: userId,
+      status: "Pending",
+    });
+    const overdueTasks = await taskModel.countDocuments({
+      assignedTo: userId,
+      status: { $in: ["Completed"] },
+      dueDate: { $lt: new Date() },
+    });
+    const completedTasks = await taskModel.countDocuments({
+      assignedTo: userId,
+      status: "Completed",
+    });
+
+    const taskStatus = ["In Progress", "Pending", "Completed"];
+
+    const taskDistributionRow = await taskModel.aggregate([
+      { $match: { assignedTo: userId } },
+      {
+        $group: {
+          _id: "$status",
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
+    const taskDistribution = taskStatus.reduce(
+      (acc: Record<string, number>, status) => {
+        const formattedKey = status.replace(/\s+/g, "");
+        acc[formattedKey] =
+          taskDistributionRow.find((row) => row._id === status)?.count || 0;
+        return acc;
+      },
+      {}
+    );
+
+    taskDistribution["All"] = totalTasks;
+
+    const taskPriorities = ["Low", "Medium", "High"];
+
+    const taskPriorityDistribution = await taskModel.aggregate([
+      { $match: { assignedTo: userId } },
+      {
+        $group: {
+          _id: "$priority",
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
+    const taskPriorityLevels = taskPriorities.reduce(
+      (acc: Record<string, number>, priority) => {
+        const formattedKey = priority.replace(/\s+/g, "");
+        acc[formattedKey] =
+          taskPriorityDistribution.find((row) => row._id === priority)?.count ||
+          0;
+        return acc;
+      },
+      {}
+    );
+
+    const recentTasks = await taskModel
+      .find({ assignedTo: userId })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .select("title status priority dueDate createdAt");
+
+    res.status(200).json({
+      statistics: {
+        totalTasks,
+        pendingTasks,
+        overdueTasks,
+        completedTasks,
+      },
+      chart: {
+        taskDistribution,
+        taskPriorityLevels,
+      },
+      recentTasks,
+    });
   } catch (error) {
     res.status(500).json({ message: "Server error", error });
   }
@@ -192,7 +348,7 @@ const updateTaskStatus = async (req: Request, res: Response) => {
         task.progress = 100;
       }
 
-      await task.save()
+      await task.save();
     }
   } catch (error) {
     res.status(500).json({ message: "Server error", error });
@@ -200,6 +356,42 @@ const updateTaskStatus = async (req: Request, res: Response) => {
 };
 const updateTaskChecklist = async (req: Request, res: Response) => {
   try {
+    const { todoChecklist } = req.body;
+    const task = await taskModel.findById(req.params.id);
+
+    if (!task) res.status(404).json({ message: "Task not found" });
+
+    if (
+      !task?.assignedTo?.includes(new Types.ObjectId(req.user?.id)) &&
+      req.user?.role !== "admin"
+    )
+      res
+        .status(403)
+        .json({ message: "You are not authorized to update this task" });
+
+    if (task) {
+      task.todoChecklist = todoChecklist;
+      const completedCount = task?.todoChecklist?.filter(
+        (item) => item.completed
+      ).length;
+      const totalItems = task?.todoChecklist?.length;
+      task.progress =
+        totalItems > 0 ? Math.round((completedCount / totalItems) * 100) : 0;
+
+      if (task.progress === 100) task.status = "Completed";
+      else if (task.progress > 0) task.status = "In Progress";
+      else task.status = "Pending";
+      await task.save();
+
+      const updatedTask = await taskModel
+        .findById(req.params.id)
+        .populate("assignedTo", "name email profileImageUrl");
+      res
+        .status(200)
+        .json({ message: "Task updated successfully", updatedTask });
+    }
+
+    res.status(200).json({ message: "Task updated successfully", task });
   } catch (error) {
     res.status(500).json({ message: "Server error", error });
   }

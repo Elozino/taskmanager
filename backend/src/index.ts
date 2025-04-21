@@ -7,6 +7,7 @@ import { connectDB } from "./config/db";
 import authRoute from "./routes/auth.route";
 import userRoute from "./routes/user.route";
 import taskRoute from './routes/task.route'
+import reportRoute from './routes/report.route'
 
 const app = express();
 
@@ -31,7 +32,7 @@ app.get("/health", (_, res) => {
 app.use("/api/auth", authRoute);
 app.use('/api/tasks', taskRoute)
 app.use('/api/users', userRoute)
-// app.use('/api/report', require('./routes/user'))
+app.use('/api/report', reportRoute)
 
 // start server
 const PORT = process.env.PORT || 5000;
