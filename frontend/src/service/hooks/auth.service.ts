@@ -55,8 +55,9 @@ export interface SignUpPayload {
 
 export const useRegister = () => {
   const navigate = useNavigate();
+  const { updateUser } = useAuthContext();
   const mutation = useCustomTanstackMutation<
-    { token: string; role: string },
+    User,
     Error,
     SignUpPayload
   >({
@@ -70,6 +71,7 @@ export const useRegister = () => {
     onSuccess: (data) => {
       if (data?.token) {
         setItem("token", data.token);
+        updateUser(data);
         if (data?.role === "admin") {
           navigate("/admin/dashboard", { replace: true });
         } else {
