@@ -57,7 +57,7 @@ const exportTaskReport = async (req: Request, res: Response) => {
 };
 const exportUserReport = async (req: Request, res: Response) => {
   try {
-    const tasks = await userModel.find().select("name email _id").lean();
+    const users = await userModel.find().select("name email _id").lean();
 
     const userTasks = await taskModel
       .find()
@@ -65,7 +65,7 @@ const exportUserReport = async (req: Request, res: Response) => {
 
     const userTaskMap: any = {};
 
-    userTasks.forEach((user: any) => {
+    users.forEach((user: any) => {
       userTaskMap[user?._id] = {
         name: user?.name,
         email: user?.email,

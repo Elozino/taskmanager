@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import taskModel from "../models/task.model";
 import { ObjectId, Types } from "mongoose";
+import { IUser } from "types/user.types";
 
 const getDashboardData = async (req: Request, res: Response) => {
   try {
@@ -81,9 +82,13 @@ const getDashboardData = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Server error", error });
   }
 };
-const getUserDashboardData = async (req: Request, res: Response) => {
+
+interface AuthenticatedRequest extends Request {
+  user?: IUser;
+}
+const getUserDashboardData = async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const userId = req?.user?.id;
+    const userId = req?.user?._id;
 
     const totalTasks = await taskModel.countDocuments({ assignedTo: userId });
     const pendingTasks = await taskModel.countDocuments({
@@ -170,7 +175,7 @@ const getUserDashboardData = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Server error", error });
   }
 };
-const getTasks = async (req: Request, res: Response) => {
+const getTasks = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { status } = req.query;
     let filter = {};
@@ -313,7 +318,7 @@ const updateTask = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Server error", error });
   }
 };
-const deleteTask = async (req: Request, res: Response) => {
+const deleteTask = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const task = await taskModel.findById(req?.params?.id);
     if (!task) {
@@ -326,7 +331,7 @@ const deleteTask = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Server error", error });
   }
 };
-const updateTaskStatus = async (req: Request, res: Response) => {
+const updateTaskStatus = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const task = await taskModel.findById(req.params.id);
     if (!task) {
@@ -354,7 +359,7 @@ const updateTaskStatus = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Server error", error });
   }
 };
-const updateTaskChecklist = async (req: Request, res: Response) => {
+const updateTaskChecklist = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { todoChecklist } = req.body;
     const task = await taskModel.findById(req.params.id);
