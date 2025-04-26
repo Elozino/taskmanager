@@ -1,11 +1,11 @@
 import { axiosClient } from "@/config/axios";
-import { useCustomTanstackMutation } from "@/config/tanstack-query";
-import { ENDPOINTS } from "../endpoints";
 import { setItem } from "@/config/storage";
-import { useNavigate } from "react-router-dom";
+import { useCustomTanstackMutation, useCustomTanstackQuery } from "@/config/tanstack-query";
 import { showToast } from "@/config/toast";
-import { Roles } from "@/routes/PrivateRoutes";
-import { useAuthContext } from "@/context/AuthContext";
+import { useAuthContext, User } from "@/context/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { ENDPOINTS } from "../endpoints";
+import { Roles } from '@/routes/PrivateRoutes';
 
 export interface LoginPayload {
   email: string;
@@ -95,17 +95,14 @@ export interface GetProfileResponse {
 }
 
 export const useGetProfile = () => {
-  const mutation = useCustomTanstackMutation<GetProfileResponse, Error>({
-    mutationFn: async () => {
-      return axiosClient({
+  const query = useCustomTanstackQuery<User>({
+    queryKey: [ENDPOINTS.AUTH.GET_PROFILE],
+    queryFn: async () => 
+      await axiosClient({
         method: "GET",
         url: ENDPOINTS.AUTH.GET_PROFILE,
-      });
-    },
-    onError: (error) => {
-      showToast(error?.message, { type: "error" });
-    },
+      })
   });
 
-  return mutation;
+  return query;
 };

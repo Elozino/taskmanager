@@ -19,9 +19,11 @@ const protect = async (req: Request, res: Response, next: NextFunction) => {
       next();
     } else {
       res.status(401).json({ message: "Not authorized,no token" });
+      return;
     }
   } catch (error) {
     res.status(500).json({ message: "Token Failed", error });
+    return
   }
 };
 

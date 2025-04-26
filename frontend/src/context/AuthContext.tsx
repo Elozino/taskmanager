@@ -3,7 +3,7 @@ import { getItem, removeItem, setItem } from '@/config/storage';
 import { GetProfileResponse, useGetProfile } from '@/service/hooks/auth.service';
 import React, { PropsWithChildren, useEffect, useState } from 'react'
 
-type User = GetProfileResponse & { token: string, role: string }
+export type User = GetProfileResponse & { token: string, role: string }
 interface IAuthContext {
   user: User | null,
   appLoading: boolean,
@@ -17,6 +17,7 @@ const AuthContext = ({ children }: PropsWithChildren) => {
   const [appLoading, setAppLoading] = useState(true);
 
   const { data } = useGetProfile();
+  console.log("data: ", data);
 
   useEffect(() => {
     if (user) return;
@@ -38,7 +39,6 @@ const AuthContext = ({ children }: PropsWithChildren) => {
     setUser(userData);
     setItem('token', userData.token);
   }
-
 
   const clearUser = () => {
     setUser(null);

@@ -3,6 +3,10 @@ import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { Types } from "mongoose";
 import userModel from "../models/user.model";
+import { IUser } from "types/user.types";
+interface AuthenticatedRequest extends Request {
+  user?: IUser;
+}
 
 export const secret = process.env.JWT_SECRET as string;
 const generateToken = (userId: Types.ObjectId) => {
@@ -94,22 +98,20 @@ const loginUser = async (req: Request, res: Response) => {
   }
 };
 
-const getUserProfile = async (req: Request, res: Response) => {
+const getUserProfile = async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const userId = req.cookies.user;
+    const userId = req.user?._id;
     const user = await userModel.findById(userId).select("-password");
 
     if (!user) {
       res.status(404).json({ message: "User not found" });
       return;
     } else {
-      res.status(200).json({
-        ...user,
-      });
+      res.status(200).json(user);
       return;
     }
   } catch (error) {
-    res.status(500).json({ message: "Server error", error });
+    res.status(500).json({ message: "Server error from getUserProfile", error });
     return;
   }
 };
@@ -136,9 +138,11 @@ const updateUserProfile = async (req: Request, res: Response) => {
         token: generateToken(updatedUser._id),
         role: updatedUser?.role,
       });
+      return;
     }
   } catch (error) {
     res.status(500).json({ message: "Server error", error });
+    return;
   }
 };
 

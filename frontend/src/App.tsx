@@ -1,8 +1,9 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom"
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom"
 import PrivateRoutes from "./routes/PrivateRoutes"
 import { Login, SignUp } from "./pages/auth"
 import { CreateTask, Dashboard, ManageTasks, ManageUsers } from "./pages/admin"
 import { MyTasks, UserDashboard } from "./pages/user"
+import { useAuthContext } from "./context/AuthContext"
 
 
 function App() {
@@ -27,9 +28,22 @@ function App() {
           <Route path="/user/my-tasks" element={<MyTasks />} />
           <Route path="/user/task-details/:id" element={<MyTasks />} />
         </Route>
+
+        <Route path="/" element={<Root />} />
       </Routes>
     </BrowserRouter>
   )
 }
 
 export default App
+
+
+const Root = () => {
+  const { user, appLoading } = useAuthContext();
+
+  if (appLoading) <Outlet />
+
+  if (!user) return <Navigate to="/login" />
+
+  return user?.role === 'admin' ? <Navigate to="/admin/dashboard" /> : <Navigate to="/user/dashboard" />
+}

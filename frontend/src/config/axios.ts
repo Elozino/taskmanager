@@ -1,5 +1,6 @@
 import { BASE_URL } from "@/service/endpoints";
 import axios, { AxiosRequestConfig } from "axios";
+import { getItem } from "./storage";
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
@@ -12,6 +13,9 @@ const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
   (config) => {
+    const token = getItem("token");
+
+    if(token) config.headers.Authorization =  `Bearer ${token}`;
     return config;
   },
   (error) => {
