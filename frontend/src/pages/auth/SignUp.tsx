@@ -1,8 +1,73 @@
-import React from 'react'
+import AuthLayout from '@/components/layouts/AuthLayout'
+import ImageSelector from '@/components/ui/ImageSelector'
+import Input from '@/components/ui/Input'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { Link } from 'react-router-dom'
+
+interface SignUpPayload {
+  email: string
+  password: string
+  fullName: string;
+  adminInviteToken : string;
+}
 
 const SignUp = () => {
+  const { handleSubmit, register, formState: { errors } } = useForm<SignUpPayload>()
+  const [image, setImage] = useState<File | undefined>();
+
+  const onSubmit = (data: SignUpPayload) => {
+
+  }
   return (
-    <div>SignUp</div>
+    <AuthLayout>
+      <div className='lg:w-[100%] h-auto md:h-full mt-10 md:mt-0 flex flex-col justify-center'>
+        <h3 className=' text-xl font-semibold text-black'>Create an account</h3>
+        <p className='text-xs text-slate-700 mt-4 mb-6'>Join us today by entering your details</p>
+
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <ImageSelector
+            image={image}
+            setImage={setImage}
+          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Input label="Full Name" placeholder='John Doe' {...register('fullName', { required: 'First name is required' })} />
+            <Input
+              placeholder='email@email.com'
+              type="email"
+              label="Email Address"
+              {...register('email', { required: 'Email is required', pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: 'Please enter a valid email address' } })}
+            />
+            <Input
+              placeholder='************ min 8 characters'
+              type="password"
+              label="Password"
+              {...register('password', {
+                required: 'Password is required',
+                minLength: {
+                  value: 8,
+                  message: 'Password must be at least 8 characters',
+                },
+              })}
+            />
+            <Input
+              placeholder='6 Digit Code'
+              type="text"
+              label="Admin Invite Token"
+              {...register('adminInviteToken')}
+            />
+          </div>
+          {errors && <p className='text-xs text-red-500 pb-2.5'>{errors.fullName?.message || errors.email?.message || errors.password?.message}</p>}
+          <button className="btn-primary">
+            SIGN UP
+          </button>
+
+          <p className='text-[13px] text-slate-800 mt-3'>Already have an account? {' '}
+            <Link to="/login" className='font-medium text-primary underline'>Login</Link>
+          </p>
+        </form>
+      </div>
+    </AuthLayout >
   )
 }
 

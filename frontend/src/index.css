@@ -12,3 +12,11 @@
     font-family: var(--font-display);
   }
 }
+
+.input-box{
+  @apply w-full flex justify-between gap-3 text-sm text-black bg-slate-100/50 rounded px-4 py-3 mb-4 border border-slate-200 outline-none;  
+}
+
+.btn-primary{
+  @apply w-full flex justify-center text-sm font-medium text-white shadow-lg shadow-purple-600/5 bg-primary rounded-md px-4 py-3 my-4 hover:bg-primary/90 cursor-pointer;  
+}

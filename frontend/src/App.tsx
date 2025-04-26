@@ -22,7 +22,7 @@ function App() {
         </Route>
 
         {/* user routes */}
-        <Route element={<PrivateRoutes allowedRoles={['user']} />}>
+        <Route element={<PrivateRoutes allowedRoles={['member']} />}>
           <Route path="/user/dashboard" element={<UserDashboard />} />
           <Route path="/user/my-tasks" element={<MyTasks />} />
           <Route path="/user/task-details/:id" element={<MyTasks />} />
