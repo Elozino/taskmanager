@@ -26,6 +26,7 @@ const registerUser = async (req: Request, res: Response) => {
     const userExist = await userModel.findOne({ email });
     if (userExist) {
       res.status(400).json({ message: "User already exist" });
+      return;
     }
 
     // determine user role and assign if the token is correct
@@ -37,11 +38,12 @@ const registerUser = async (req: Request, res: Response) => {
       role = "admin";
     }
 
+    const hashedPassword = await hashPassword(password);
     // create new user
     const user = await userModel.create({
       name,
       email,
-      password: hashPassword(password),
+      password: hashedPassword,
       profileImageUrl,
       role,
     });
@@ -56,8 +58,10 @@ const registerUser = async (req: Request, res: Response) => {
       token: generateToken(user._id),
       role: user?.role,
     });
+    return;
   } catch (error) {
     res.status(500).json({ message: "Server error", error });
+    return;
   }
 };
 
@@ -68,6 +72,7 @@ const loginUser = async (req: Request, res: Response) => {
     const user = await userModel.findOne({ email });
     if (!user) {
       res.status(401).json({ message: "Invalid email or password" });
+      return;
     } else {
       const isMatch = await bcrypt.compare(password, user.password);
       if (!isMatch) {
@@ -81,9 +86,11 @@ const loginUser = async (req: Request, res: Response) => {
         token: generateToken(user._id),
         role: user?.role,
       });
+      return;
     }
   } catch (error) {
     res.status(500).json({ message: "Server error", error });
+    return;
   }
 };
 

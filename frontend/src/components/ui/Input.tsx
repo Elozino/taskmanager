@@ -11,8 +11,8 @@ const Input = ({ label, ...props }: { label: string } & React.DetailedHTMLProps<
       <div className="input-box">
         <input
           className='w-full bg-transparent outline-none'
-          type={props.type === 'password' ? (!showPassword ? 'password' : 'text') : props.type}
           {...props}
+          type={props.type === 'password' ? (!showPassword ? 'password' : 'text') : props.type}
         />
         {props.type === 'password'
           && <>

@@ -1,24 +1,20 @@
 import AuthLayout from '@/components/layouts/AuthLayout'
 import ImageSelector from '@/components/ui/ImageSelector'
 import Input from '@/components/ui/Input'
+import { SignUpPayload, useRegister } from '@/service/hooks/auth.service'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 
-interface SignUpPayload {
-  email: string
-  password: string
-  fullName: string;
-  adminInviteToken : string;
-}
 
 const SignUp = () => {
   const { handleSubmit, register, formState: { errors } } = useForm<SignUpPayload>()
   const [image, setImage] = useState<File | undefined>();
 
-  const onSubmit = (data: SignUpPayload) => {
+  const { mutateAsync } = useRegister();
 
-  }
+  const onSubmit = (data: SignUpPayload) => mutateAsync(data);
+
   return (
     <AuthLayout>
       <div className='lg:w-[100%] h-auto md:h-full mt-10 md:mt-0 flex flex-col justify-center'>
@@ -31,7 +27,7 @@ const SignUp = () => {
             setImage={setImage}
           />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input label="Full Name" placeholder='John Doe' {...register('fullName', { required: 'First name is required' })} />
+            <Input label="Full Name" placeholder='John Doe' {...register('name', { required: 'First name is required' })} />
             <Input
               placeholder='email@email.com'
               type="email"
@@ -57,7 +53,7 @@ const SignUp = () => {
               {...register('adminInviteToken')}
             />
           </div>
-          {errors && <p className='text-xs text-red-500 pb-2.5'>{errors.fullName?.message || errors.email?.message || errors.password?.message}</p>}
+          {errors && <p className='text-xs text-red-500 pb-2.5'>{errors.name?.message || errors.email?.message || errors.password?.message}</p>}
           <button className="btn-primary">
             SIGN UP
           </button>

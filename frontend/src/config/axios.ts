@@ -5,6 +5,9 @@ const axiosInstance = axios.create({
   baseURL: BASE_URL,
   timeout: 5000,
   timeoutErrorMessage: "Request timed out, check internet and try again",
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
 axiosInstance.interceptors.request.use(
@@ -23,9 +26,9 @@ axiosInstance.interceptors.response.use(
 
 export default axiosInstance;
 
-export const axiosClient = async <T>(config: AxiosRequestConfig) => {
+export async function axiosClient<T>(config: AxiosRequestConfig): Promise<T> {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 60000);
+  const timeoutId = setTimeout(() => controller.abort(), 60_000); // 60 seconds timeout
 
   try {
     const response = await axiosInstance<T>({
@@ -35,15 +38,23 @@ export const axiosClient = async <T>(config: AxiosRequestConfig) => {
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error)) {
-      if (error.name === 'AbortError') {
-        throw new Error('Request timed out after 60 seconds');
-      } else if(error.code === 'ECONNABORTED') {
-        throw new Error('Request timed out, check internet and try again');
+      // Handle timeout errors first
+      if (error.name === 'AbortError' || error.code === 'ECONNABORTED') {
+        throw new Error('Request timed out. Please check your internet connection and try again.');
       }
-      throw error;
+
+      // If server sent a response with an error message
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+
+      // Default Axios error
+      throw new Error(error.message);
     }
-    throw error;
+
+    // Non-Axios errors (edge cases)
+    throw new Error('An unexpected error occurred. Please try again.');
   } finally {
     clearTimeout(timeoutId);
   }
-};
+}
