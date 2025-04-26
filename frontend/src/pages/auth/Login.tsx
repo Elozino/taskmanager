@@ -1,19 +1,18 @@
 import AuthLayout from '@/components/layouts/AuthLayout'
 import Input from '@/components/ui/Input'
+import { LoginPayload, useLogin } from '@/service/hooks/auth.service'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 
-interface LoginPayload {
-  email: string
-  password: string
-}
+
 
 const Login = () => {
   const { handleSubmit, register, formState: { errors } } = useForm<LoginPayload>()
 
-  const onSubmit = (data: LoginPayload) => {
+  const { mutateAsync } = useLogin();
 
-  }
+  const onSubmit = (data: LoginPayload) => mutateAsync(data)
+
   return (
     <AuthLayout>
       <div className='lg:w-[70%] h-3/4 md:h-full flex flex-col justify-center'>

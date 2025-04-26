@@ -1,0 +1,31 @@
+export const BASE_URL = "http://localhost:8000/api";
+
+export const ENDPOINTS = {
+  AUTH: {
+    REGISTER: "/auth/register",
+    LOGIN: "/auth/login",
+    GET_PROFILE: "/auth/profile",
+  },
+  USERS: {
+    GET_ALL_USERS: "/users",
+    CREATE_USER: "/users",
+    GET_USER_BY_ID: (userId: string) => `/users/${userId}`,
+    DELETE_USER: (userId: string) => `/users/${userId}`,
+    UPDATE_USER: (userId: string) => `/users/${userId}`,
+  },
+  TASKS: {
+    GET_ALL_TASKS: "/tasks",
+    CREATE_TASK: "/tasks",
+    GET_TASK_BY_ID: (taskId: string) => `/tasks/${taskId}`,
+    DELETE_TASK: (taskId: string) => `/tasks/${taskId}`,
+    UPDATE_TASK: (taskId: string) => `/tasks/${taskId}`,
+    UPDATE_TASK_STATUS: (taskId: string) => `/tasks/${taskId}/status`,
+    GET_DASHBOARD_DATA: "/tasks/dashboard-data",
+    GET_USER_DASHBOARD_DATA: "/tasks/user-dashboard-data",
+    UPDATE_TODO_CHECKLIST: (taskId: string) => `/tasks/${taskId}/todo`,
+  },
+  REPORTS: {
+    EXPORT_TASKS: "/reports/export/tasks",
+    EXPORT_USERS: "/reports/export/users",
+  },
+};
