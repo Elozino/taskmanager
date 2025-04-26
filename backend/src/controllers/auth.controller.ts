@@ -101,13 +101,16 @@ const getUserProfile = async (req: Request, res: Response) => {
 
     if (!user) {
       res.status(404).json({ message: "User not found" });
+      return;
     } else {
       res.status(200).json({
         ...user,
       });
+      return;
     }
   } catch (error) {
     res.status(500).json({ message: "Server error", error });
+    return;
   }
 };
 

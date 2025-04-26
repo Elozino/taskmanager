@@ -6,11 +6,14 @@ import { Toaster } from 'react-hot-toast'
 import App from './App.tsx'
 import { queryClient } from './config/tanstack-query.ts'
 import './index.css'
+import AuthContext from './context/AuthContext.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App />
+      <AuthContext>
+        <App />
+      </AuthContext>
       <ReactQueryDevtools initialIsOpen={process.env.NODE_ENV === 'development'} />
       <Toaster
         position="top-center"

@@ -4,6 +4,8 @@ import { ENDPOINTS } from "../endpoints";
 import { setItem } from "@/config/storage";
 import { useNavigate } from "react-router-dom";
 import { showToast } from "@/config/toast";
+import { Roles } from "@/routes/PrivateRoutes";
+import { useAuthContext } from "@/context/AuthContext";
 
 export interface LoginPayload {
   email: string;
@@ -12,8 +14,9 @@ export interface LoginPayload {
 
 export const useLogin = () => {
   const navigate = useNavigate();
+  const { updateUser } = useAuthContext();
   const mutation = useCustomTanstackMutation<
-    { token: string; role: string },
+  GetProfileResponse,
     Error,
     LoginPayload
   >({
@@ -27,6 +30,7 @@ export const useLogin = () => {
     onSuccess: (data) => {
       if (data?.token) {
         setItem("token", data.token);
+        updateUser(data);
         if (data?.role === "admin") {
           navigate("/admin/dashboard", { replace: true });
         } else {
@@ -43,10 +47,10 @@ export const useLogin = () => {
 };
 
 export interface SignUpPayload {
-  email: string
-  password: string
+  email: string;
+  password: string;
   name: string;
-  adminInviteToken : string;
+  adminInviteToken: string;
 }
 
 export const useRegister = () => {
@@ -72,6 +76,31 @@ export const useRegister = () => {
           navigate("/user/dashboard", { replace: true });
         }
       }
+    },
+    onError: (error) => {
+      showToast(error?.message, { type: "error" });
+    },
+  });
+
+  return mutation;
+};
+
+export interface GetProfileResponse {
+  email: string;
+  password: string;
+  name: string;
+  profileImageUrl: string;
+  role: Roles;
+  token: string;
+}
+
+export const useGetProfile = () => {
+  const mutation = useCustomTanstackMutation<GetProfileResponse, Error>({
+    mutationFn: async () => {
+      return axiosClient({
+        method: "GET",
+        url: ENDPOINTS.AUTH.GET_PROFILE,
+      });
     },
     onError: (error) => {
       showToast(error?.message, { type: "error" });

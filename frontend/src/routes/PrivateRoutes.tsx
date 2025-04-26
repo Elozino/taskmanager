@@ -1,7 +1,7 @@
 import { FC } from 'react'
 import { Outlet } from 'react-router-dom';
 
-type Roles = 'admin' | 'member';
+export type Roles = 'admin' | 'member';
 
 interface IPrivateRoutes {
   allowedRoles: Roles[]
