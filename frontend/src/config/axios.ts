@@ -15,7 +15,7 @@ axiosInstance.interceptors.request.use(
   (config) => {
     const token = getItem("token");
 
-    if(token) config.headers.Authorization =  `Bearer ${token}`;
+    if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   },
   (error) => {
@@ -25,7 +25,24 @@ axiosInstance.interceptors.request.use(
 
 axiosInstance.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(error)
+  (error) => {
+    if (error.response) {
+      if (error.response.status === 401) {
+        window.location.href = "/login";
+      } else if (error?.response.status === 500) {
+        return Promise.reject(
+          new Error("A server error occurred. Please try again later.")
+        );
+      }
+    } else if (error?.code === "ECONNABORTED") {
+      return Promise.reject(
+        new Error(
+          "Request timed out. Please check your internet connection and try again."
+        )
+      );
+    }
+    return Promise.reject(error);
+  }
 );
 
 export default axiosInstance;
@@ -43,8 +60,10 @@ export async function axiosClient<T>(config: AxiosRequestConfig): Promise<T> {
   } catch (error) {
     if (axios.isAxiosError(error)) {
       // Handle timeout errors first
-      if (error.name === 'AbortError' || error.code === 'ECONNABORTED') {
-        throw new Error('Request timed out. Please check your internet connection and try again.');
+      if (error.name === "AbortError" || error.code === "ECONNABORTED") {
+        throw new Error(
+          "Request timed out. Please check your internet connection and try again."
+        );
       }
 
       // If server sent a response with an error message
@@ -57,7 +76,7 @@ export async function axiosClient<T>(config: AxiosRequestConfig): Promise<T> {
     }
 
     // Non-Axios errors (edge cases)
-    throw new Error('An unexpected error occurred. Please try again.');
+    throw new Error("An unexpected error occurred. Please try again.");
   } finally {
     clearTimeout(timeoutId);
   }

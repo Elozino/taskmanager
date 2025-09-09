@@ -1,19 +1,37 @@
 import AuthLayout from '@/components/layouts/AuthLayout'
 import ImageSelector from '@/components/ui/ImageSelector'
 import Input from '@/components/ui/Input'
-import { SignUpPayload, useRegister } from '@/service/hooks/auth.service'
-import { useState } from 'react'
+import { SignUpPayload, useRegister, useUploadImage } from '@/service/hooks/auth.service'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 
-
 const SignUp = () => {
-  const { handleSubmit, register, formState: { errors } } = useForm<SignUpPayload>()
+  const { handleSubmit, register, formState: { errors }, setError, clearErrors } = useForm<SignUpPayload>()
   const [image, setImage] = useState<File | undefined>();
 
-  const { mutateAsync } = useRegister();
+  const { mutateAsync, isPending } = useRegister();
+  const { mutateAsync: uploadImage, isPending: isUploadingImage } = useUploadImage()
 
-  const onSubmit = (data: SignUpPayload) => mutateAsync(data);
+  useEffect(() => {
+    if (image) {
+      clearErrors("profileImageUrl");
+    }
+  }, [clearErrors, image])
+
+  const onSubmit = async (data: SignUpPayload) => {
+    if (!image) {
+      setError("profileImageUrl", { message: "Profile image is required" })
+      return
+    }
+
+    clearErrors("profileImageUrl");
+
+    const dataURI = await uploadImage(image)
+    if (dataURI) {
+      await mutateAsync({ ...data, profileImageUrl: dataURI?.imageUrl });
+    }
+  };
 
   return (
     <AuthLayout>
@@ -26,13 +44,20 @@ const SignUp = () => {
             image={image}
             setImage={setImage}
           />
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input label="Full Name" placeholder='John Doe' {...register('name', { required: 'First name is required' })} />
+            <Input label="Full Name" placeholder='John Doe' {...register('name', { required: 'Full name is required' })} />
             <Input
               placeholder='email@email.com'
               type="email"
               label="Email Address"
-              {...register('email', { required: 'Email is required', pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: 'Please enter a valid email address' } })}
+              {...register('email', {
+                required: 'Email is required',
+                pattern: {
+                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                  message: 'Please enter a valid email address'
+                }
+              })}
             />
             <Input
               placeholder='************ min 8 characters'
@@ -53,17 +78,19 @@ const SignUp = () => {
               {...register('adminInviteToken')}
             />
           </div>
-          {errors && <p className='text-xs text-red-500 pb-2.5'>{errors.name?.message || errors.email?.message || errors.password?.message}</p>}
-          <button className="btn-primary">
+          {errors && <p className='text-xs text-red-500 pb-2.5'>{errors.name?.message || errors.email?.message || errors.password?.message || errors?.profileImageUrl?.message}</p>}
+          <button
+            disabled={isPending || isUploadingImage}
+            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed">
             SIGN UP
           </button>
 
-          <p className='text-[13px] text-slate-800 mt-3'>Already have an account? {' '}
+          <p className='text-[13px] text-slate-800 mt-3'>Already have an account?{' '}
             <Link to="/login" className='font-medium text-primary underline'>Login</Link>
           </p>
         </form>
       </div>
-    </AuthLayout >
+    </AuthLayout>
   )
 }
 

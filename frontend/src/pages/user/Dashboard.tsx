@@ -1,8 +1,8 @@
-import React from 'react'
+import DashboardLayout from '@/components/layouts/DashboardLayout'
 
 const Dashboard = () => {
   return (
-    <div>Dashboard</div>
+    <DashboardLayout activeMenu=''>Dashboard</DashboardLayout>
   )
 }
 

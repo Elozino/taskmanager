@@ -28,4 +28,7 @@ export const ENDPOINTS = {
     EXPORT_TASKS: "/reports/export/tasks",
     EXPORT_USERS: "/reports/export/users",
   },
+  IMAGE:{
+    UPLOAD_IMAGE: '/auth/upload-image'
+  }
 };

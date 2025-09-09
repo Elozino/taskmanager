@@ -17,7 +17,6 @@ const AuthContext = ({ children }: PropsWithChildren) => {
   const [appLoading, setAppLoading] = useState(true);
 
   const { data } = useGetProfile();
-  console.log("data: ", data);
 
   useEffect(() => {
     if (user) return;

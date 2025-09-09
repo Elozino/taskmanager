@@ -1,11 +1,14 @@
 import { axiosClient } from "@/config/axios";
 import { setItem } from "@/config/storage";
-import { useCustomTanstackMutation, useCustomTanstackQuery } from "@/config/tanstack-query";
+import {
+  useCustomTanstackMutation,
+  useCustomTanstackQuery,
+} from "@/config/tanstack-query";
 import { showToast } from "@/config/toast";
 import { useAuthContext, User } from "@/context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { ENDPOINTS } from "../endpoints";
-import { Roles } from '@/routes/PrivateRoutes';
+import { Roles } from "@/routes/PrivateRoutes";
 
 export interface LoginPayload {
   email: string;
@@ -16,7 +19,7 @@ export const useLogin = () => {
   const navigate = useNavigate();
   const { updateUser } = useAuthContext();
   const mutation = useCustomTanstackMutation<
-  GetProfileResponse,
+    GetProfileResponse,
     Error,
     LoginPayload
   >({
@@ -51,16 +54,13 @@ export interface SignUpPayload {
   password: string;
   name: string;
   adminInviteToken: string;
+  profileImageUrl: string;
 }
 
 export const useRegister = () => {
   const navigate = useNavigate();
   const { updateUser } = useAuthContext();
-  const mutation = useCustomTanstackMutation<
-    User,
-    Error,
-    SignUpPayload
-  >({
+  const mutation = useCustomTanstackMutation<User, Error, SignUpPayload>({
     mutationFn: async (data) => {
       return axiosClient({
         method: "POST",
@@ -99,12 +99,37 @@ export interface GetProfileResponse {
 export const useGetProfile = () => {
   const query = useCustomTanstackQuery<User>({
     queryKey: [ENDPOINTS.AUTH.GET_PROFILE],
-    queryFn: async () => 
+    queryFn: async () =>
       await axiosClient({
         method: "GET",
         url: ENDPOINTS.AUTH.GET_PROFILE,
-      })
+      }),
+    enabled: !!localStorage.getItem("token"),
   });
 
   return query;
+};
+
+export const useUploadImage = () => {
+  return useCustomTanstackMutation<{ imageUrl: string }, Error, File>({
+    mutationFn: async (image) => {
+      const formData = new FormData();
+      formData.append("image", image);
+      return axiosClient({
+        method: "POST",
+        url: ENDPOINTS.IMAGE.UPLOAD_IMAGE,
+        data: formData,
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+    },
+    onError: (error) => {
+      showToast(error?.message, { type: "error" });
+    },
+    onSuccess: (data) => {
+      showToast("Image uploaded successfully", { type: "success" });
+      return data;
+    },
+  });
 };
