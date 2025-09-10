@@ -2,7 +2,7 @@ import DashboardLayout from '@/components/layouts/DashboardLayout'
 
 const Dashboard = () => {
   return (
-    <DashboardLayout activeMenu=''>
+    <DashboardLayout activeMenu='Dashboard'>
       <></>
     </DashboardLayout>
   )
