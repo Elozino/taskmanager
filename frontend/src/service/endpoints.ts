@@ -32,3 +32,11 @@ export const ENDPOINTS = {
     UPLOAD_IMAGE: '/auth/upload-image'
   }
 };
+
+export const TANSTACK_KEYS = Object.freeze({
+  TASK: {
+    ALL: "tasks",
+    DETAIL: "task-detail",
+    DASHBOARD_DATA: "dashboard-data",
+  }
+})

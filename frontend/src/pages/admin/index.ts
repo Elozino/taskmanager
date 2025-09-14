@@ -1,4 +1,4 @@
-import Dashboard from '../user/Dashboard';
+import Dashboard from './Dashboard';
 import ManageTasks from './ManageTasks';
 import CreateTask from './CreateTask';
 import ManageUsers from './ManageUsers';

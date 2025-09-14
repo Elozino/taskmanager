@@ -1,9 +1,112 @@
+import InfoCard from '@/components/cards/InfoCard'
+import CustomPieChart from '@/components/charts/pie/CustomPieChart'
 import DashboardLayout from '@/components/layouts/DashboardLayout'
+import TaskListTable from '@/components/tables/TaskListTable'
+import { useAuthContext } from '@/context/AuthContext'
+import { useGetTasks } from '@/service/hooks/task.service'
+import { addThousandsSeparator } from '@/utils/helper'
+import moment from 'moment'
+import { useMemo } from 'react'
+import { LuArrowRight } from 'react-icons/lu'
+import { useNavigate } from 'react-router-dom'
 
 const Dashboard = () => {
+  const navigate = useNavigate()
+  const { user } = useAuthContext()
+  const { data } = useGetTasks()
+
+  const chartData = useMemo(() => {
+    const taskDistribution = data?.chart?.taskDistribution || null;
+    const taskPriorityLevels = data?.chart?.taskPriorityLevels || null;
+
+    const taskDistributionData = [
+      { name: 'In Progress', value: taskDistribution?.InProgress || 0, },
+      { name: 'Pending', value: taskDistribution?.Pending || 0, },
+      { name: 'Completed', value: taskDistribution?.Completed || 0, },
+    ]
+
+    const priorityLevelsData = [
+      { name: 'Low', value: taskPriorityLevels?.Low || 0, },
+      { name: 'Medium', value: taskPriorityLevels?.Medium || 0, },
+      { name: 'High', value: taskPriorityLevels?.High || 0, },
+    ]
+
+    return {
+      taskDistributionData,
+      priorityLevelsData
+    }
+  }, [data?.chart])
+
+
+  const onSeeMore = () => {
+    navigate('/admin/tasks')
+  }
+
   return (
     <DashboardLayout activeMenu='Dashboard'>
-      <></>
+      <div className="card my-5">
+        <div>
+          <div className="col-span-3">
+            <h2 className="text-xl md:text-2xl">Good Morning! {user?.name}</h2>
+            <div className="text-xs md:text-sm text-gray-400 mt-1 5">
+              {moment().format('dddd, MMMM Do YYYY')}
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 mt-5">
+          {/* Info Cards */}
+          <InfoCard
+            //  icon={<IoMdCard />}
+            label={'Total Tasks'}
+            value={addThousandsSeparator(data?.chart?.taskDistribution?.All || 0)}
+            color={'bg-primary'}
+          />
+          <InfoCard
+            //  icon={<IoMdCard />}
+            label={'Pending Tasks'}
+            value={addThousandsSeparator(data?.chart?.taskDistribution?.Pending || 0)}
+            color={'bg-violet-500'}
+          />
+          <InfoCard
+            //  icon={<IoMdCard />}
+            label={'In Progress Tasks'}
+            value={addThousandsSeparator(data?.chart?.taskDistribution?.InProgress || 0)}
+            color={'bg-cyan-500'}
+          />
+          <InfoCard
+            //  icon={<IoMdCard />}
+            label={'Completed Tasks'}
+            value={addThousandsSeparator(data?.chart?.taskDistribution?.Completed || 0)}
+            color={'bg-lime-500'}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-4 md:my-6">
+        <div>
+          <div className="card">
+            <div className="flex item-center justify-between">
+              <h5 className="font-medium">Task Distribution</h5>
+            </div>
+            {/* custom pie chart */}
+            <CustomPieChart data={chartData.taskDistributionData} color={['#6366F1', '#8B5CF6', '#22D3EE']} />
+          </div>
+        </div>
+        <div className="md:col-span-2">
+          <div className="card">
+            <div className="flex items-center justify-between">
+              <h5 className="text-lg">Recent Tasks</h5>
+
+              <button onClick={onSeeMore} className='card-btn'>
+                See All
+                <LuArrowRight className='text-base' />
+              </button>
+            </div>
+
+            <TaskListTable tableData={data?.recentTasks || []} />
+          </div>
+        </div>
+      </div>
     </DashboardLayout>
   )
 }
