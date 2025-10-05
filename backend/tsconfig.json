@@ -7,9 +7,11 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "outDir": "./dist",
-    "baseUrl": "./src",
-    "resolveJsonModule": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "resolveJsonModule": true
   },
-  "include": ["src/**/*.ts", "/**/*.d.ts", "env.d.ts", "index.d.ts" ],
+  "include": ["src/**/*.ts", "/**/*.d.ts", "env.d.ts", "index.d.ts"],
   "exclude": ["node_modules"]
 }
