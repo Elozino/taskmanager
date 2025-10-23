@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import taskModel from "../models/task.model";
 import { ObjectId, Types } from "mongoose";
-import { IUser } from "types/user.types";
+import { IUser } from "../types/user.types";
 
 const getDashboardData = async (req: Request, res: Response) => {
   try {
