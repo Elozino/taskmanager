@@ -1,4 +1,5 @@
 import InfoCard from '@/components/cards/InfoCard'
+import CustomBarChart from '@/components/charts/bar/CustomBarChart'
 import CustomPieChart from '@/components/charts/pie/CustomPieChart'
 import DashboardLayout from '@/components/layouts/DashboardLayout'
 import TaskListTable from '@/components/tables/TaskListTable'
@@ -83,14 +84,21 @@ const Dashboard = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-4 md:my-6">
-        <div>
-          <div className="card">
-            <div className="flex item-center justify-between">
-              <h5 className="font-medium">Task Distribution</h5>
-            </div>
-            {/* custom pie chart */}
-            <CustomPieChart data={chartData.taskDistributionData} color={['#6366F1', '#8B5CF6', '#22D3EE']} />
+        <div className="card">
+          <div className="flex item-center justify-between">
+            <h5 className="font-medium">Task Distribution</h5>
           </div>
+          {/* custom pie chart */}
+          <CustomPieChart data={chartData.taskDistributionData} color={['#6366F1', '#8B5CF6', '#22D3EE']} />
+        </div>
+        <div className="card">
+          <div className="flex item-center justify-between">
+            <h5 className="font-medium">Task Priority</h5>
+          </div>
+          {/* custom pie chart */}
+          <CustomBarChart
+            data={chartData?.priorityLevelsData}
+            color={['#6366F1', '#8B5CF6', '#22D3EE']} />
         </div>
         <div className="md:col-span-2">
           <div className="card">

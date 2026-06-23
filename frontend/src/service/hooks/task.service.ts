@@ -1,5 +1,5 @@
 import { axiosClient } from "@/config/axios";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { ENDPOINTS, TANSTACK_KEYS } from "../endpoints";
 import { TASK_PRIORITY, TASK_STATUS } from "@/types/enum";
 
@@ -43,10 +43,55 @@ interface Statistics {
   completedTasks: number;
 }
 
-export const useGetTasks = () => useQuery<GetTaskResponseDTO>({
-  queryKey: [TANSTACK_KEYS.TASK.ALL],
-  queryFn: async () => await axiosClient<GetTaskResponseDTO>({
-    method: "GET",
-    url: ENDPOINTS.TASKS.GET_ALL_TASKS
-  })
-});
+export const useGetTasks = () =>
+  useQuery<GetTaskResponseDTO>({
+    queryKey: [TANSTACK_KEYS.TASK.ALL],
+    queryFn: async () =>
+      await axiosClient<GetTaskResponseDTO>({
+        method: "GET",
+        url: ENDPOINTS.TASKS.GET_ALL_TASKS,
+      }),
+  });
+
+export const useCreateTask = () => {
+  return useMutation({
+    mutationFn: async (data: FormData) =>
+      await axiosClient({
+        method: "POST",
+        url: ENDPOINTS.TASKS.CREATE_TASK,
+        data,
+      }),
+  });
+};
+
+export const useUpdateTask = () => {
+  return useMutation({
+    mutationFn: async (data: { taskId: string; data: FormData }) =>
+      await axiosClient({
+        method: "PUT",
+        url: ENDPOINTS.TASKS.UPDATE_TASK(data.taskId),
+        data,
+      }),
+  });
+};
+
+export const useDeleteTask = () => {
+  return useMutation({
+    mutationFn: async (taskId: string) =>
+      await axiosClient({
+        method: "DELETE",
+        url: ENDPOINTS.TASKS.DELETE_TASK(taskId),
+      }),
+  });
+};
+
+export const useGetTaskById = (taskId: string) => {
+  return useQuery({
+    queryKey: [TANSTACK_KEYS.TASK.DETAIL, taskId],
+    queryFn: async () =>
+      await axiosClient({
+        method: "GET",
+        url: ENDPOINTS.TASKS.GET_TASK_BY_ID(taskId),
+      }),
+  });
+};

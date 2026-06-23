@@ -38,5 +38,9 @@ export const TANSTACK_KEYS = Object.freeze({
     ALL: "tasks",
     DETAIL: "task-detail",
     DASHBOARD_DATA: "dashboard-data",
+  },
+  USER: {
+    ALL_USERS: 'all-users',
+    USER_BY_ID: 'user-by-id'
   }
 })
