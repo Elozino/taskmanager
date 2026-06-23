@@ -43,7 +43,7 @@ const CreateTask = () => {
   const { mutateAsync: updateTaskAsync, isPending: isUpdatePending } = useUpdateTask()
 
   const handleSubmit = async (data: TaskFormData) => {
-    if (!data.assignedTo.length || !data.todoChecklist.length || !data.attachments.length) {
+    if (!data.assignedTo.length || !data.todoChecklist.length) {
       toast.error('Please fill in all required fields')
       return
     }
@@ -55,7 +55,7 @@ const CreateTask = () => {
         priority: data.priority,
         assignedTo: data.assignedTo,
         todoChecklist: data.todoChecklist.map((item) => ({ text: item })),
-        attachment: data.attachments[0] || null,
+        attachments: data.attachments,
       }
       if (data.dueDate) {
         payload.dueDate = new Date(data.dueDate).toISOString()

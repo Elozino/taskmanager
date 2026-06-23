@@ -21,10 +21,10 @@ const TaskSchema = new mongoose.Schema(
       enum: ["Pending", "In Progress", "Completed"],
       default: "Pending",
     },
-    dueDate: { type: Date, default: true },
+    dueDate: { type: Date, default: null },
     assignedTo: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-    attachment: { type: String, default: null },
+    attachments: { type: [String], default: null },
     progress: { type: Number, default: 0 },
   },
   {
