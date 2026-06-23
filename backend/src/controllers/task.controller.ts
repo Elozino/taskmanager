@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
+import { Types } from "mongoose";
 import taskModel from "../models/task.model";
-import { ObjectId, Types } from "mongoose";
-import { IUser } from "types/user.types";
+import { IUser } from "../types/user.types";
 
 const getDashboardData = async (req: Request, res: Response) => {
   try {
@@ -403,13 +403,5 @@ const updateTaskChecklist = async (req: AuthenticatedRequest, res: Response) => 
 };
 
 export {
-  getDashboardData,
-  getUserDashboardData,
-  getTasks,
-  getTaskById,
-  createTask,
-  updateTask,
-  deleteTask,
-  updateTaskStatus,
-  updateTaskChecklist,
+    createTask, deleteTask, getDashboardData, getTaskById, getTasks, getUserDashboardData, updateTask, updateTaskChecklist, updateTaskStatus
 };

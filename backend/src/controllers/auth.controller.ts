@@ -3,7 +3,7 @@ import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { Types } from "mongoose";
 import userModel from "../models/user.model";
-import { IUser } from "types/user.types";
+import { IUser } from "../types/user.types";
 interface AuthenticatedRequest extends Request {
   user?: IUser;
 }

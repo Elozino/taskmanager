@@ -3,10 +3,10 @@ import {
   loginUser,
   registerUser,
   updateUserProfile,
-} from "@/controllers/auth.controller";
+} from "../controllers/auth.controller";
 import express from "express";
-import { upload } from "@/middlewares/upload.middleware";
-import { protect } from "@/middlewares/auth.middleware";
+import { upload } from "../middlewares/upload.middleware";
+import { protect } from "../middlewares/auth.middleware";
 const router = express.Router();
 
 // auth routes
