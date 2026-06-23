@@ -44,7 +44,7 @@ const SideMenu = ({ activeMenu }: { activeMenu: MenuData['label'] }) => {
           <img src={user?.profileImageUrl} alt="Profile Image" className="size-20 rounded-full bg-slate-200 object-cover" />
         </div>
 
-        {user?.role !== 'admin' && (
+        {user?.role === 'admin' && (
           <div className="text-xs font-medium text-white bg-primary px-3 py-0.5 rounded mt-3">
             Admin
           </div>

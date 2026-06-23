@@ -2,47 +2,76 @@ import SelectUsers from '@/components/inputs/SelectUsers'
 import DashboardLayout from '@/components/layouts/DashboardLayout'
 import SelectDropDown from '@/components/ui/SelectDropDown'
 import { PRIORITY_DATA } from '@/data'
-import { useCreateTask } from '@/service/hooks/task.service'
+import { useCreateTask, useUpdateTask } from '@/service/hooks/task.service'
 import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import toast from 'react-hot-toast'
 import { LuTrash2 } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
+import TodoListInput from '@/components/inputs/TodoListInput'
+import AttachmentsInput from '@/components/inputs/AttachmentsInput'
+
+type TaskFormData = {
+  title: string;
+  description: string;
+  priority: string;
+  dueDate: string | null;
+  assignedTo: string[];
+  todoChecklist: string[];
+  attachments: string[];
+}
 
 const CreateTask = () => {
   const location = useLocation()
   const { taskId } = location.state || {}
   const navigate = useNavigate()
-
-  //state
-  const [taskData, setTaskData] = useState({
-    title: "",
-    description: "",
-    priority: "Low",
-    dueDate: null,
-    assignedTo: []
-  })
-
-  const [currentTask, setCurrentTask] = useState(null)
-
   const [openDeleteAlert, setOpenDeleteAlert] = useState(false)
 
-  const handleValueChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target
-    setTaskData((prev) => ({
-      ...prev,
-      [name]: value
-    }))
-  }
-
-  const clearData = () => {
-    setTaskData({
+  const { register, handleSubmit: formSubmit, watch, setValue, reset, trigger, formState: { errors } } = useForm<TaskFormData>({
+    defaultValues: {
       title: "",
       description: "",
       priority: "Low",
-      dueDate: null
-    })
+      dueDate: null,
+      assignedTo: [],
+      todoChecklist: [],
+      attachments: [],
+    }
+  })
+
+  const { mutateAsync, isPending } = useCreateTask()
+  const { mutateAsync: updateTaskAsync, isPending: isUpdatePending } = useUpdateTask()
+
+  const handleSubmit = async (data: TaskFormData) => {
+    if (!data.assignedTo.length || !data.todoChecklist.length || !data.attachments.length) {
+      toast.error('Please fill in all required fields')
+      return
+    }
+
+    try {
+      const payload: Record<string, unknown> = {
+        title: data.title,
+        description: data.description,
+        priority: data.priority,
+        assignedTo: data.assignedTo,
+        todoChecklist: data.todoChecklist.map((item) => ({ text: item })),
+        attachment: data.attachments[0] || null,
+      }
+      if (data.dueDate) {
+        payload.dueDate = new Date(data.dueDate).toISOString()
+      }
+      if(taskId) {
+        await updateTaskAsync({ taskId, data: payload })
+      } else {
+        await mutateAsync(payload)
+      }
+      reset()
+      navigate('/admin/tasks')
+    } catch (error) {
+
+    }
   }
 
-  const { mutateAsync, isPending, isError } = useCreateTask()
   return (
     <DashboardLayout activeMenu='Create Task'>
       <div className='mt-5'>
@@ -66,10 +95,8 @@ const CreateTask = () => {
               <label htmlFor='title' className="text-xs font-medium">Task Title</label>
               <input
                 type="text"
-                name="title"
                 placeholder='Create APP UI'
-                value={taskData?.title}
-                onChange={(e) => handleValueChange(e)}
+                {...register('title', { required: 'Title is required' })}
                 className='form-input'
               />
             </div>
@@ -77,11 +104,9 @@ const CreateTask = () => {
             <div className='mt-4'>
               <label htmlFor='description' className="text-xs font-medium text-slate-600">Description</label>
               <textarea
-                name="description"
                 rows={4}
                 placeholder='Describe Task'
-                value={taskData?.description}
-                onChange={(e) => handleValueChange(e)}
+                {...register('description', { required: 'Description is required' })}
                 className='form-input resize-none'
                 draggable={false}
               />
@@ -94,18 +119,19 @@ const CreateTask = () => {
                   options={PRIORITY_DATA}
                   name="priority"
                   placeholder="Select Priority"
-                  value={taskData?.priority}
-                  onChange={(e) => handleValueChange(e)}
+                  value={watch('priority')}
+                  onChange={(e) => {
+                    setValue('priority', e.target.value)
+                    trigger('priority')
+                  }}
                 />
               </div>
               <div>
                 <label htmlFor="dueDate" className="text-xs font-medium text-slate-600">Due Date</label>
                 <input
                   type="date"
-                  name="dueDate"
                   placeholder="Due Date"
-                  value={taskData?.dueDate ?? ''}
-                  onChange={(e) => handleValueChange(e)}
+                  {...register('dueDate', { required: 'Due date is required' })}
                   className='form-input'
                 />
               </div>
@@ -114,9 +140,42 @@ const CreateTask = () => {
             <div className='col-span-12 md:col-span-3 mt-4'>
               <label htmlFor="" className='text-xs font-medium text-slate-600'>Assign To</label>
               <SelectUsers
-                selectedUsers={taskData?.assignedTo}
-                setSelectedUsers={(user) => setTaskData((prev) => ({ ...prev, assignedTo: user }))}
+                selectedUsers={watch('assignedTo')}
+                setSelectedUsers={(value) => {
+                  setValue('assignedTo', value)
+                  trigger('assignedTo')
+                }}
               />
+            </div>
+
+            <div className='mt-3'>
+              <label className='text-xs font-medium text-slate-600'>TODO Checklist</label>
+              <TodoListInput
+                todoChecklist={watch('todoChecklist')}
+                setTodoChecklist={(value) => {
+                  setValue('todoChecklist', value)
+                  trigger('todoChecklist')
+                }}
+              />
+            </div>
+
+            <div className='mt-3'>
+              <label className='text-xs font-medium text-slate-600'>Add Attachments</label>
+              <AttachmentsInput
+                attachments={watch('attachments')}
+                setAttachments={(value) => {
+                  setValue('attachments', value)
+                  trigger('attachments')
+                }}
+              />
+            </div>
+
+            {errors && <p className='text-red-500 text-xs font-medium mt-5'>{Object.values(errors).find(Boolean)?.message}</p>}
+
+            <div className='flex justify-end mt-7'>
+              <button onClick={formSubmit(handleSubmit)} disabled={isPending || isUpdatePending} className='add-btn'>
+                {isPending || isUpdatePending ? "SAVING..." : taskId ? "UPDATE TASK" : "CREATE TASK"}
+              </button>
             </div>
           </div>
         </div>

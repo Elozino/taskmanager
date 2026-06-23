@@ -5,7 +5,7 @@ import { axiosClient } from "@/config/axios"
 export const useGetAllUsers = () => {
   return useCustomTanstackQuery({
     queryKey:[TANSTACK_KEYS.USER.ALL_USERS],
-    queryFn: async () => await axiosClient<GetAllUsersResponseDTO>({
+    queryFn: async () => await axiosClient<GetAllUsersResponseDTO[]>({
       url: ENDPOINTS.USERS.GET_ALL_USERS,
       method: 'GET'
     })

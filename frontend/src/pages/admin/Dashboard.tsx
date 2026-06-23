@@ -21,15 +21,15 @@ const Dashboard = () => {
     const taskPriorityLevels = data?.chart?.taskPriorityLevels || null;
 
     const taskDistributionData = [
-      { name: 'In Progress', value: taskDistribution?.InProgress || 0, },
-      { name: 'Pending', value: taskDistribution?.Pending || 0, },
-      { name: 'Completed', value: taskDistribution?.Completed || 0, },
+      { name: 'In Progress', value: taskDistribution?.InProgress || 2, },
+      { name: 'Pending', value: taskDistribution?.Pending || 10, },
+      { name: 'Completed', value: taskDistribution?.Completed || 5, },
     ]
 
     const priorityLevelsData = [
-      { name: 'Low', value: taskPriorityLevels?.Low || 0, },
-      { name: 'Medium', value: taskPriorityLevels?.Medium || 0, },
-      { name: 'High', value: taskPriorityLevels?.High || 0, },
+      { name: 'Low', value: taskPriorityLevels?.Low || 10, },
+      { name: 'Medium', value: taskPriorityLevels?.Medium || 30, },
+      { name: 'High', value: taskPriorityLevels?.High || 50, },
     ]
 
     return {

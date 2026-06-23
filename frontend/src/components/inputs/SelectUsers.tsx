@@ -1,11 +1,12 @@
 import { useGetAllUsers } from '@/service/hooks/user.service';
-import React, { use, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react';
 import { LuUsers } from 'react-icons/lu';
 import Modal from '../modals/Modal';
+import AvatarGroup from '../avatar/AvatarGroup';
 
 type SelectUsersProps = {
   selectedUsers: string[];
-  setSelectedUsers: (value: React.SetStateAction<string[]>) => void
+  setSelectedUsers: (value: string[]) => void
 }
 
 const SelectUsers: React.FC<SelectUsersProps> = ({ selectedUsers, setSelectedUsers }) => {
@@ -32,7 +33,7 @@ const SelectUsers: React.FC<SelectUsersProps> = ({ selectedUsers, setSelectedUse
     setIsModalOpen(false)
   }
 
-  const selectedUserAvatars = allUsers?.filter(user => selectedUsers?.includes(user?.id))
+  const selectedUserAvatars = allUsers?.filter(user => selectedUsers?.includes(user?._id))
     .map(user => user.profileImageUrl)
 
 
@@ -41,6 +42,7 @@ const SelectUsers: React.FC<SelectUsersProps> = ({ selectedUsers, setSelectedUse
       setTempSelectedUsers([])
     }
   }, [selectedUsers.length])
+
   return (
     <div className='space-y-4 mt-2'>
       {selectedUserAvatars?.length === 0 && (
@@ -48,6 +50,13 @@ const SelectUsers: React.FC<SelectUsersProps> = ({ selectedUsers, setSelectedUse
           <LuUsers className='text-sm' /> Add Members
         </button>
       )}
+
+      {!!selectedUserAvatars && selectedUserAvatars?.length > 0 && (
+          <div className='cursor-pointer' onClick={() => setIsModalOpen(true)}>
+           <AvatarGroup avatars={selectedUserAvatars} maxVisible={3} />
+          </div>
+        )
+      }
 
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Select Users">
         <div className='space-y-4 h-[60vh] overflow-y-auto'>

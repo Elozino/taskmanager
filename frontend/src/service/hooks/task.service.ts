@@ -1,7 +1,8 @@
 import { axiosClient } from "@/config/axios";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ENDPOINTS, TANSTACK_KEYS } from "../endpoints";
 import { TASK_PRIORITY, TASK_STATUS } from "@/types/enum";
+import toast from "react-hot-toast";
 
 export interface GetTaskResponseDTO {
   statistics: Statistics;
@@ -54,24 +55,40 @@ export const useGetTasks = () =>
   });
 
 export const useCreateTask = () => {
+  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (data: FormData) =>
+    mutationFn: async (data: Record<string, unknown>) =>
       await axiosClient({
         method: "POST",
         url: ENDPOINTS.TASKS.CREATE_TASK,
         data,
       }),
+    onSuccess: () => {
+      toast.success('Task created successfully')
+      queryClient.invalidateQueries({ queryKey: [TANSTACK_KEYS.TASK.ALL] })
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to create task')
+    },
   });
 };
 
 export const useUpdateTask = () => {
+  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (data: { taskId: string; data: FormData }) =>
+    mutationFn: async ({ taskId, data }: { taskId: string; data: Record<string, unknown> }) =>
       await axiosClient({
         method: "PUT",
-        url: ENDPOINTS.TASKS.UPDATE_TASK(data.taskId),
+        url: ENDPOINTS.TASKS.UPDATE_TASK(taskId),
         data,
       }),
+    onSuccess: () => {
+      toast.success('Task updated successfully')
+      queryClient.invalidateQueries({ queryKey: [TANSTACK_KEYS.TASK.ALL] })
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to update task')
+    },
   });
 };
 
