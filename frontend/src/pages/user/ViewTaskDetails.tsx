@@ -25,7 +25,7 @@ const getStatusTagColor = (status: string) => {
 const ViewTaskDetails: FC = () => {
   const { id } = useParams();
 
-  const { data: task } = useGetTaskById(id!);
+  const { data: task, isLoading, isError, error } = useGetTaskById(id!);
 
   const { mutate: updateTodoChecklist } = useUpdateTaskChecklist();
 
@@ -52,88 +52,119 @@ const ViewTaskDetails: FC = () => {
     }
   };
 
+  if (isLoading) {
+    return (
+      <DashboardLayout activeMenu="Task Details">
+        <div className="mt-5 flex items-center justify-center py-20">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <DashboardLayout activeMenu="Task Details">
+        <div className="mt-5 flex items-center justify-center py-20">
+          <p className="text-red-500 text-sm">
+            {(error as any)?.message || "Failed to load task details"}
+          </p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (!task) {
+    return (
+      <DashboardLayout activeMenu="Task Details">
+        <div className="mt-5 flex items-center justify-center py-20">
+          <p className="text-gray-500 text-sm">Task not found</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
   return (
     <DashboardLayout activeMenu="Task Details">
       <div className="mt-5">
-        {task && (
-          <div className="grid grid-cols-1md:grid-cols-4mt-4">
-            <div className="form-card cols-span-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm md:text-xl font-medium">
-                  {task?.title}
-                </h2>
-                <div
-                  className={`${getStatusTagColor(task?.status ?? "")} text-[13px] font-medium px-4 py-0.5 rounded`}
-                >
-                  {task?.status}
-                </div>
+        <div className="grid grid-cols-1md:grid-cols-4mt-4">
+          <div className="form-card cols-span-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm md:text-xl font-medium">{task.title}</h2>
+              <div
+                className={`${getStatusTagColor(task.status)} text-[13px] font-medium px-4 py-0.5 rounded`}
+              >
+                {task.status}
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <InfoBox label="Description" description={task.description} />
+            </div>
+
+            <div className="grid grid-cols-12 gap-4 mt-4">
+              <div className="col-span-6 md:col-span-4">
+                <InfoBox label="Priority" description={task.priority} />
+              </div>
+              <div className="col-span-6 md:col-span-4">
+                <InfoBox
+                  label="Due Date"
+                  description={
+                    task.dueDate
+                      ? moment(task.dueDate).format("Do MM YYYY")
+                      : "N/A"
+                  }
+                />
               </div>
 
-              <div className="mt-4">
-                <InfoBox label="Description" description={task?.description} />
-              </div>
-
-              <div className="grid grid-cols-12 gap-4 mt-4">
-                <div className="col-span-6 md:col-span-4">
-                  <InfoBox label="Priority" description={task?.priority} />
-                </div>
-                <div className="col-span-6 md:col-span-4">
-                  <InfoBox
-                    label="Due Date"
-                    description={
-                      task?.dueDate
-                        ? moment(task?.dueDate).format("Do MM YYYY")
-                        : "N/A"
-                    }
-                  />
-                </div>
-
-                <div className="col-span-6 md:col-span-4">
-                  <label className="text-xs font-medium text-slate-500">
-                    Assigned To
-                  </label>
-
-                  <AvatarGroup
-                    avatars={
-                      task?.assignedTo?.map((user) => user.profileImageUrl) ??
-                      []
-                    }
-                    maxVisible={3}
-                  />
-                </div>
-              </div>
-              <div className="mt-2">
+              <div className="col-span-6 md:col-span-4">
                 <label className="text-xs font-medium text-slate-500">
-                  Todo Checklist
+                  Assigned To
                 </label>
-                {task?.todoChecklist?.map((item) => (
+
+                <AvatarGroup
+                  avatars={
+                    task.assignedTo?.map((user) => user.profileImageUrl) ?? []
+                  }
+                  maxVisible={3}
+                />
+              </div>
+            </div>
+            <div className="mt-2">
+              <label className="text-xs font-medium text-slate-500">
+                Todo Checklist
+              </label>
+              {task.todoChecklist?.length ? (
+                task.todoChecklist.map((item) => (
                   <TodoCheckList
-                    key={item?._id}
-                    text={item?.text}
-                    isChecked={item?.completed}
+                    key={item._id}
+                    text={item.text}
+                    isChecked={item.completed}
                     onChange={() => handleTodoChecklistChange(item)}
                   />
-                ))}{" "}
-              </div>
-
-              {task?.attachments && task?.attachments?.length > 0 && (
-                <div className="mt-2">
-                  <label className="text-xs font-medium text-slate-500">
-                    Attachments
-                  </label>
-                  {task?.attachments?.map((item, index) => (
-                    <Attachment
-                      key={item + index}
-                      index={index}
-                      link={item}
-                      onClick={() => handleLinkClick(item)}
-                    />
-                  ))}
-                </div>
+                ))
+              ) : (
+                <p className="text-xs text-gray-400 mt-1">No checklist items</p>
               )}
             </div>
+
+            {task.attachments && task.attachments.length > 0 && (
+              <div className="mt-2">
+                <label className="text-xs font-medium text-slate-500">
+                  Attachments
+                </label>
+                {task.attachments.map((item, index) => (
+                  <Attachment
+                    key={item + index}
+                    index={index}
+                    link={item}
+                    onClick={() => handleLinkClick(item)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </DashboardLayout>
   );

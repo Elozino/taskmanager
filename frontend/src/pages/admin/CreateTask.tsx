@@ -61,7 +61,12 @@ const CreateTask = () => {
   const { mutateAsync: deleteTaskAsync, isPending: isDeletePending } =
     useDeleteTaskById(taskId);
 
-  const { data: taskData, isLoading: isTaskLoading } = useGetTaskById(taskId);
+  const {
+    data: taskData,
+    isLoading: isTaskLoading,
+    isError: isTaskError,
+    error: taskError,
+  } = useGetTaskById(taskId);
 
   useEffect(() => {
     if (taskData) {
@@ -111,6 +116,28 @@ const CreateTask = () => {
       navigate("/admin/tasks");
     } catch (error) {}
   };
+
+  if (taskId && isTaskLoading) {
+    return (
+      <DashboardLayout activeMenu="Create Task">
+        <div className="mt-5 flex items-center justify-center py-20">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (taskId && isTaskError) {
+    return (
+      <DashboardLayout activeMenu="Create Task">
+        <div className="mt-5 flex items-center justify-center py-20">
+          <p className="text-red-500 text-sm">
+            {(taskError as any)?.message || "Failed to load task"}
+          </p>
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout activeMenu="Create Task">

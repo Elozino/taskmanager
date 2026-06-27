@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom'
 const Dashboard = () => {
   const navigate = useNavigate()
   const { user } = useAuthContext()
-  const { data } = useGetDashboardTasks()
+  const { data, isLoading, isError, error } = useGetDashboardTasks()
 
   const chartData = useMemo(() => {
     const taskDistribution = data?.chart?.taskDistribution || null;
@@ -40,6 +40,28 @@ const Dashboard = () => {
 
   const onSeeMore = () => {
     navigate('/admin/tasks')
+  }
+
+  if (isLoading) {
+    return (
+      <DashboardLayout activeMenu='Dashboard'>
+        <div className="flex items-center justify-center py-20">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        </div>
+      </DashboardLayout>
+    )
+  }
+
+  if (isError) {
+    return (
+      <DashboardLayout activeMenu='Dashboard'>
+        <div className="flex items-center justify-center py-20">
+          <p className="text-red-500 text-sm">
+            {(error as any)?.message || "Failed to load dashboard data"}
+          </p>
+        </div>
+      </DashboardLayout>
+    )
   }
 
   return (

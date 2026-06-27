@@ -12,7 +12,12 @@ const ManageTasks = () => {
   const navigate = useNavigate();
   const [filterState, setFilterState] = useState("All");
 
-  const { data: allTasks } = useGetTasks({
+  const {
+    data: allTasks,
+    isLoading,
+    isError,
+    error,
+  } = useGetTasks({
     status: filterState === "All" ? "" : filterState,
   });
   const { mutate: handleDownloadReport } = useDownloadTasksReport();
@@ -67,15 +72,31 @@ const ManageTasks = () => {
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-          {allTasks?.tasks?.map((task) => (
-            <TaskCard
-              key={task?._id}
-              task={task}
-              onTaskClick={() => handleClick(task)}
-            />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex items-center justify-center py-20">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+          </div>
+        ) : isError ? (
+          <div className="flex items-center justify-center py-20">
+            <p className="text-red-500 text-sm">
+              {(error as any)?.message || "Failed to load tasks"}
+            </p>
+          </div>
+        ) : !allTasks?.tasks?.length ? (
+          <div className="flex items-center justify-center py-20">
+            <p className="text-gray-500 text-sm">No tasks found</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            {allTasks.tasks.map((task) => (
+              <TaskCard
+                key={task._id}
+                task={task}
+                onTaskClick={() => handleClick(task)}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );

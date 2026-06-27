@@ -5,7 +5,7 @@ import { LuFileSpreadsheet } from "react-icons/lu";
 import UserCard from "@/components/cards/UserCard";
 
 const ManageUsers = () => {
-  const { data: users, isLoading } = useGetAllUsers();
+  const { data: users, isLoading, isError, error } = useGetAllUsers();
   const { mutate: handleDownloadReport } = useDownloadUsersReport();
 
   return (
@@ -23,10 +23,25 @@ const ManageUsers = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-          {users &&
-            users.map((user) => <UserCard key={user._id} userInfo={user} />)}
-        </div>
+        {isLoading ? (
+          <div className="flex items-center justify-center py-20">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+          </div>
+        ) : isError ? (
+          <div className="flex items-center justify-center py-20">
+            <p className="text-red-500 text-sm">
+              {(error as any)?.message || "Failed to load users"}
+            </p>
+          </div>
+        ) : !users?.length ? (
+          <div className="flex items-center justify-center py-20">
+            <p className="text-gray-500 text-sm">No users found</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            {users.map((user) => <UserCard key={user._id} userInfo={user} />)}
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );

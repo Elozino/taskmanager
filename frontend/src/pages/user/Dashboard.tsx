@@ -14,7 +14,7 @@ import { LuArrowRight } from "react-icons/lu";
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user } = useAuthContext();
-  const { data } = useGetUserDashboardTasks();
+  const { data, isLoading, isError, error } = useGetUserDashboardTasks();
 
   const chartData = useMemo(() => {
     const taskDistribution = data?.chart?.taskDistribution || null;
@@ -39,8 +39,30 @@ const Dashboard = () => {
   }, [data?.chart]);
 
   const onSeeMore = () => {
-    navigate("/user/tasks");
+    navigate("/user/my-tasks");
   };
+
+  if (isLoading) {
+    return (
+      <DashboardLayout activeMenu="Dashboard">
+        <div className="flex items-center justify-center py-20">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <DashboardLayout activeMenu="Dashboard">
+        <div className="flex items-center justify-center py-20">
+          <p className="text-red-500 text-sm">
+            {(error as any)?.message || "Failed to load dashboard data"}
+          </p>
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout activeMenu="Dashboard">
