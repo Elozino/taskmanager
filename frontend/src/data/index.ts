@@ -3,7 +3,7 @@ import { LuClipboardCheck, LuLayoutDashboard, LuLogOut, LuSquarePlus, LuUser } f
 export const STATUS_DATA = [
   { label: "Pending", value: "Pending" },
   { label: "In Progress", value: "In Progress" },
-  { label: "Completed", value: "High" },
+  { label: "Completed", value: "Completed" },
 ];
 
 export const PRIORITY_DATA = [
