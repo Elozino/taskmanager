@@ -11,10 +11,18 @@
     html {
         font-family: var(--font-display);
     }
+
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active {
+        -webkit-box-shadow: 0 0 0 30px transparent inset !important;
+        transition: background-color 5000s ease-in-out 0s;
+    }
 }
 
 .input-box {
-    @apply w-full flex justify-between gap-3 text-sm text-black bg-slate-100/50 rounded px-4 py-3 mb-4 border border-slate-200 outline-none;
+    @apply w-full flex justify-between gap-3 text-sm text-black bg-slate-100/50 rounded px-4 py-3 mb-4 border border-slate-200 outline-none focus-within:outline-none;
 }
 
 .btn-primary {
