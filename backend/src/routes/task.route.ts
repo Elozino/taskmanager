@@ -3,7 +3,7 @@ import { adminOnly, protect } from '../middlewares/auth.middleware';
 import { createTask, deleteTask, getDashboardData, getTaskById, getTasks, getUserDashboardData, updateTask, updateTaskChecklist, updateTaskStatus } from '../controllers/task.controller';
 const router = express.Router()
 
-router.get('/', protect, getDashboardData)
+router.get('/dashboard-data', protect, getDashboardData)
 router.get('/user-dashboard-data', protect, getUserDashboardData)
 router.get("/", protect, getTasks)
 router.get("/:id", protect, getTaskById)

@@ -364,39 +364,46 @@ const updateTaskChecklist = async (req: AuthenticatedRequest, res: Response) => 
     const { todoChecklist } = req.body;
     const task = await taskModel.findById(req.params.id);
 
-    if (!task) res.status(404).json({ message: "Task not found" });
+    if (!task) {
+      res.status(404).json({ message: "Task not found" });
+      return;
+    }
 
     if (
       !task?.assignedTo?.includes(new Types.ObjectId(req.user?.id)) &&
       req.user?.role !== "admin"
-    )
+    ) {
       res
         .status(403)
         .json({ message: "You are not authorized to update this task" });
-
-    if (task) {
-      task.todoChecklist = todoChecklist;
-      const completedCount = task?.todoChecklist?.filter(
-        (item) => item.completed
-      ).length;
-      const totalItems = task?.todoChecklist?.length;
-      task.progress =
-        totalItems > 0 ? Math.round((completedCount / totalItems) * 100) : 0;
-
-      if (task.progress === 100) task.status = "Completed";
-      else if (task.progress > 0) task.status = "In Progress";
-      else task.status = "Pending";
-      await task.save();
-
-      const updatedTask = await taskModel
-        .findById(req.params.id)
-        .populate("assignedTo", "name email profileImageUrl");
-      res
-        .status(200)
-        .json({ message: "Task updated successfully", updatedTask });
+      return;
     }
 
-    res.status(200).json({ message: "Task updated successfully", task });
+    if (!task || !todoChecklist) {
+      res.status(400).json({ message: "Task or todoChecklist not provided" });
+      return;
+    }
+
+    task.todoChecklist = todoChecklist;
+    const completedCount = task.todoChecklist.filter(
+      (item) => item.completed
+    ).length;
+    const totalItems = task.todoChecklist.length;
+    task.progress =
+      totalItems > 0 ? Math.round((completedCount / totalItems) * 100) : 0;
+
+    if (task.progress === 100) task.status = "Completed";
+    else if (task.progress > 0) task.status = "In Progress";
+    else task.status = "Pending";
+
+    await task.save();
+
+    const updatedTask = await taskModel
+      .findById(req.params.id)
+      .populate("assignedTo", "name email profileImageUrl");
+    res
+      .status(200)
+      .json({ message: "Task updated successfully", updatedTask });
   } catch (error) {
     res.status(500).json({ message: "Server error", error });
   }

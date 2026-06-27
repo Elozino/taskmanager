@@ -1,10 +1,12 @@
 import express from "express";
 import { adminOnly, protect } from "../middlewares/auth.middleware";
-import { exportTaskReport, exportUserReport } from "../controllers/report.controller";
+import {
+  exportTaskReport,
+  exportUserReport,
+} from "../controllers/report.controller";
 const router = express.Router();
 
-router.get("export/tasks", protect, adminOnly, exportTaskReport);
-router.get("export/users", protect, adminOnly, exportUserReport);
-
+router.get("/export/tasks", protect, adminOnly, exportTaskReport);
+router.get("/export/users", protect, adminOnly, exportUserReport);
 
 export default router;

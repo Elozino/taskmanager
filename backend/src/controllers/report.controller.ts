@@ -3,8 +3,6 @@ import taskModel from "../models/task.model";
 import excelJS from "exceljs";
 import userModel from "../models/user.model";
 
-// TODO: remove the any types
-
 const exportTaskReport = async (req: Request, res: Response) => {
   try {
     const tasks = await taskModel.find().populate("assignedTo", "name email");
@@ -26,7 +24,7 @@ const exportTaskReport = async (req: Request, res: Response) => {
       const assignedTo = Array.isArray(task.assignedTo)
         ? task.assignedTo
             .map(
-              (user: any) => `${user?.name || "Unknown"} ${user?.email || ""}`
+              (user: any) => `${user?.name || "Unknown"} ${user?.email || ""}`,
             )
             .join(", ")
         : "Unassigned";
@@ -43,11 +41,11 @@ const exportTaskReport = async (req: Request, res: Response) => {
 
     res.setHeader(
       "Content-Type",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     );
     res.setHeader(
       "Content-Disposition",
-      "attachment; filename=tasks_report.xlsx"
+      "attachment; filename=tasks_report.xlsx",
     );
 
     await workbook.xlsx.write(res).then(() => res.end());
@@ -110,11 +108,11 @@ const exportUserReport = async (req: Request, res: Response) => {
 
     res.setHeader(
       "Content-Type",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     );
     res.setHeader(
       "Content-Disposition",
-      "attachment; filename=users_report.xlsx"
+      "attachment; filename=users_report.xlsx",
     );
 
     await workbook.xlsx.write(res).then(() => res.end());

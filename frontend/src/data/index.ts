@@ -14,7 +14,7 @@ export const PRIORITY_DATA = [
 
 export const SIDE_MENU_DATA = [
   { label: "Dashboard", value: "dashboard", href: "/admin/dashboard", icon: LuLayoutDashboard },
-  { label: "Manage Tasks", value: "tasks", href: "/admin/tasks", icon: LuClipboardCheck },
+  { label: "Manage Tasks", value: "manage-tasks", href: "/admin/tasks", icon: LuClipboardCheck },
   { label: "Create Task", value: "create-task", href: "/admin/create-task", icon: LuSquarePlus },
   {label: "Team Member", value: "team-member", href: "/admin/users", icon: LuUser},
   {label: "Logout", value: "logout", href: "/logout", icon: LuLogOut},

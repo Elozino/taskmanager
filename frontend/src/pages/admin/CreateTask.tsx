@@ -1,51 +1,93 @@
-import SelectUsers from '@/components/inputs/SelectUsers'
-import DashboardLayout from '@/components/layouts/DashboardLayout'
-import SelectDropDown from '@/components/ui/SelectDropDown'
-import { PRIORITY_DATA } from '@/data'
-import { useCreateTask, useUpdateTask } from '@/service/hooks/task.service'
-import { useState } from 'react'
-import { useForm } from 'react-hook-form'
-import toast from 'react-hot-toast'
-import { LuTrash2 } from 'react-icons/lu'
-import { useLocation, useNavigate } from 'react-router-dom'
-import TodoListInput from '@/components/inputs/TodoListInput'
-import AttachmentsInput from '@/components/inputs/AttachmentsInput'
+import SelectUsers from "@/components/inputs/SelectUsers";
+import DashboardLayout from "@/components/layouts/DashboardLayout";
+import SelectDropDown from "@/components/ui/SelectDropDown";
+import { PRIORITY_DATA } from "@/data";
+import {
+  useCreateTask,
+  useUpdateTask,
+  useGetTaskById,
+  useDeleteTaskById,
+} from "@/service/hooks/task.service";
+import { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import toast from "react-hot-toast";
+import { LuTrash2 } from "react-icons/lu";
+import { useLocation, useNavigate } from "react-router-dom";
+import TodoListInput from "@/components/inputs/TodoListInput";
+import AttachmentsInput from "@/components/inputs/AttachmentsInput";
+import moment from "moment";
+import Modal from "@/components/modals/Modal";
+import DeleteAlert from "@/components/layouts/DeleteAlert";
 
 type TaskFormData = {
   title: string;
   description: string;
   priority: string;
-  dueDate: string | null;
+  dueDate: string;
   assignedTo: string[];
   todoChecklist: string[];
   attachments: string[];
-}
+};
 
 const CreateTask = () => {
-  const location = useLocation()
-  const { taskId } = location.state || {}
-  const navigate = useNavigate()
-  const [openDeleteAlert, setOpenDeleteAlert] = useState(false)
+  const location = useLocation();
+  const { taskId } = location.state || {};
+  const navigate = useNavigate();
+  const [openDeleteAlert, setOpenDeleteAlert] = useState(false);
 
-  const { register, handleSubmit: formSubmit, watch, setValue, reset, trigger, formState: { errors } } = useForm<TaskFormData>({
+  const {
+    register,
+    handleSubmit: formSubmit,
+    watch,
+    setValue,
+    reset,
+    trigger,
+    formState: { errors },
+  } = useForm<TaskFormData>({
     defaultValues: {
       title: "",
       description: "",
       priority: "Low",
-      dueDate: null,
+      dueDate: "",
       assignedTo: [],
       todoChecklist: [],
       attachments: [],
-    }
-  })
+    },
+  });
 
-  const { mutateAsync, isPending } = useCreateTask()
-  const { mutateAsync: updateTaskAsync, isPending: isUpdatePending } = useUpdateTask()
+  const { mutateAsync, isPending } = useCreateTask();
+  const { mutateAsync: updateTaskAsync, isPending: isUpdatePending } =
+    useUpdateTask();
+  const { mutateAsync: deleteTaskAsync, isPending: isDeletePending } =
+    useDeleteTaskById(taskId);
+
+  const { data: taskData, isLoading: isTaskLoading } = useGetTaskById(taskId);
+
+  useEffect(() => {
+    if (taskData) {
+      setValue("title", taskData.title);
+      setValue("description", taskData.description);
+      setValue("priority", taskData.priority);
+      setValue(
+        "dueDate",
+        taskData.dueDate ? moment(taskData?.dueDate).format("YYYY-MM-DD") : "",
+      );
+      setValue(
+        "assignedTo",
+        taskData.assignedTo.map((u) => u._id),
+      );
+      setValue(
+        "todoChecklist",
+        taskData.todoChecklist.map((t) => t.text),
+      );
+      setValue("attachments", taskData.attachments ?? []);
+    }
+  }, [taskData, setValue]);
 
   const handleSubmit = async (data: TaskFormData) => {
     if (!data.assignedTo.length || !data.todoChecklist.length) {
-      toast.error('Please fill in all required fields')
-      return
+      toast.error("Please fill in all required fields");
+      return;
     }
 
     try {
@@ -56,34 +98,32 @@ const CreateTask = () => {
         assignedTo: data.assignedTo,
         todoChecklist: data.todoChecklist.map((item) => ({ text: item })),
         attachments: data.attachments,
-      }
+      };
       if (data.dueDate) {
-        payload.dueDate = new Date(data.dueDate).toISOString()
+        payload.dueDate = new Date(data.dueDate).toISOString();
       }
-      if(taskId) {
-        await updateTaskAsync({ taskId, data: payload })
+      if (taskId) {
+        await updateTaskAsync({ taskId, data: payload });
       } else {
-        await mutateAsync(payload)
+        await mutateAsync(payload);
       }
-      reset()
-      navigate('/admin/tasks')
-    } catch (error) {
-
-    }
-  }
+      reset();
+      navigate("/admin/tasks");
+    } catch (error) {}
+  };
 
   return (
-    <DashboardLayout activeMenu='Create Task'>
-      <div className='mt-5'>
-        <div className='grid grid-cols-1 md:grid-cols-4 mt-4'>
-          <div className='form-card col-span-3'>
-            <div className='flex item-center justify-between'>
-              <h2 className='text-xl md:text-xl font-medium'>
+    <DashboardLayout activeMenu="Create Task">
+      <div className="mt-5">
+        <div className="grid grid-cols-1 md:grid-cols-4 mt-4">
+          <div className="form-card col-span-3">
+            <div className="flex item-center justify-between">
+              <h2 className="text-xl md:text-xl font-medium">
                 {taskId ? "Update Task" : "Create Task"}
               </h2>
               {taskId && (
                 <button
-                  className='flex items-center gap-1.5 text-[13px] font-medium text-rose-500 bg-rose-50 rounded px-2 py-1 border border-rose-100 hover:border-rose-300 cursor-pointer'
+                  className="flex items-center gap-1.5 text-[13px] font-medium text-rose-500 bg-rose-50 rounded px-2 py-1 border border-rose-100 hover:border-rose-300 cursor-pointer"
                   onClick={() => setOpenDeleteAlert(true)}
                 >
                   <LuTrash2 className="text-base" />
@@ -91,97 +131,145 @@ const CreateTask = () => {
                 </button>
               )}
             </div>
-            <div className='mt-4'>
-              <label htmlFor='title' className="text-xs font-medium">Task Title</label>
+            <div className="mt-4">
+              <label htmlFor="title" className="text-xs font-medium">
+                Task Title
+              </label>
               <input
                 type="text"
-                placeholder='Create APP UI'
-                {...register('title', { required: 'Title is required' })}
-                className='form-input'
+                placeholder="Create APP UI"
+                {...register("title", { required: "Title is required" })}
+                className="form-input"
               />
             </div>
 
-            <div className='mt-4'>
-              <label htmlFor='description' className="text-xs font-medium text-slate-600">Description</label>
+            <div className="mt-4">
+              <label
+                htmlFor="description"
+                className="text-xs font-medium text-slate-600"
+              >
+                Description
+              </label>
               <textarea
                 rows={4}
-                placeholder='Describe Task'
-                {...register('description', { required: 'Description is required' })}
-                className='form-input resize-none'
+                placeholder="Describe Task"
+                {...register("description", {
+                  required: "Description is required",
+                })}
+                className="form-input resize-none"
                 draggable={false}
               />
             </div>
 
             <div className="grid grid-cols-2 xs:grid-cols-1 gap-4 mt-2">
-              <div className=''>
-                <label htmlFor="priority" className="text-xs font-medium text-slate-600">Priority</label>
+              <div className="">
+                <label
+                  htmlFor="priority"
+                  className="text-xs font-medium text-slate-600"
+                >
+                  Priority
+                </label>
                 <SelectDropDown
                   options={PRIORITY_DATA}
                   name="priority"
                   placeholder="Select Priority"
-                  value={watch('priority')}
+                  value={watch("priority")}
                   onChange={(e) => {
-                    setValue('priority', e.target.value)
-                    trigger('priority')
+                    setValue("priority", e.target.value);
+                    trigger("priority");
                   }}
                 />
               </div>
               <div>
-                <label htmlFor="dueDate" className="text-xs font-medium text-slate-600">Due Date</label>
+                <label
+                  htmlFor="dueDate"
+                  className="text-xs font-medium text-slate-600"
+                >
+                  Due Date
+                </label>
                 <input
                   type="date"
                   placeholder="Due Date"
-                  {...register('dueDate', { required: 'Due date is required' })}
-                  className='form-input'
+                  {...register("dueDate", { required: "Due date is required" })}
+                  className="form-input"
                 />
               </div>
             </div>
 
-            <div className='col-span-12 md:col-span-3 mt-4'>
-              <label htmlFor="" className='text-xs font-medium text-slate-600'>Assign To</label>
+            <div className="col-span-12 md:col-span-3 mt-4">
+              <label htmlFor="" className="text-xs font-medium text-slate-600">
+                Assign To
+              </label>
               <SelectUsers
-                selectedUsers={watch('assignedTo')}
+                selectedUsers={watch("assignedTo")}
                 setSelectedUsers={(value) => {
-                  setValue('assignedTo', value)
-                  trigger('assignedTo')
+                  setValue("assignedTo", value);
+                  trigger("assignedTo");
                 }}
               />
             </div>
 
-            <div className='mt-3'>
-              <label className='text-xs font-medium text-slate-600'>TODO Checklist</label>
+            <div className="mt-3">
+              <label className="text-xs font-medium text-slate-600">
+                TODO Checklist
+              </label>
               <TodoListInput
-                todoChecklist={watch('todoChecklist')}
+                todoChecklist={watch("todoChecklist")}
                 setTodoChecklist={(value) => {
-                  setValue('todoChecklist', value)
-                  trigger('todoChecklist')
+                  setValue("todoChecklist", value);
+                  trigger("todoChecklist");
                 }}
               />
             </div>
 
-            <div className='mt-3'>
-              <label className='text-xs font-medium text-slate-600'>Add Attachments</label>
+            <div className="mt-3">
+              <label className="text-xs font-medium text-slate-600">
+                Add Attachments
+              </label>
               <AttachmentsInput
-                attachments={watch('attachments')}
+                attachments={watch("attachments")}
                 setAttachments={(value) => {
-                  setValue('attachments', value)
-                  trigger('attachments')
+                  setValue("attachments", value);
+                  trigger("attachments");
                 }}
               />
             </div>
 
-            {errors && <p className='text-red-500 text-xs font-medium mt-5'>{Object.values(errors).find(Boolean)?.message}</p>}
+            {errors && (
+              <p className="text-red-500 text-xs font-medium mt-5">
+                {Object.values(errors).find(Boolean)?.message}
+              </p>
+            )}
 
-            <div className='flex justify-end mt-7'>
-              <button onClick={formSubmit(handleSubmit)} disabled={isPending || isUpdatePending} className='add-btn'>
-                {isPending || isUpdatePending ? "SAVING..." : taskId ? "UPDATE TASK" : "CREATE TASK"}
+            <div className="flex justify-end mt-7">
+              <button
+                onClick={formSubmit(handleSubmit)}
+                disabled={isPending || isUpdatePending}
+                className="add-btn"
+              >
+                {isPending || isUpdatePending
+                  ? "SAVING..."
+                  : taskId
+                    ? "UPDATE TASK"
+                    : "CREATE TASK"}
               </button>
             </div>
           </div>
         </div>
       </div>
-    </DashboardLayout>
-  )
-}
 
-export default CreateTask
+      <Modal
+        isOpen={openDeleteAlert}
+        onClose={() => setOpenDeleteAlert(false)}
+        title="Delete Task"
+      >
+        <DeleteAlert
+          content="Are you sure you want to delete this task?"
+          onDelete={() => deleteTaskAsync(taskId)}
+        />
+      </Modal>
+    </DashboardLayout>
+  );
+};
+
+export default CreateTask;

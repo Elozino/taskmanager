@@ -4,7 +4,7 @@ import CustomPieChart from '@/components/charts/pie/CustomPieChart'
 import DashboardLayout from '@/components/layouts/DashboardLayout'
 import TaskListTable from '@/components/tables/TaskListTable'
 import { useAuthContext } from '@/context/AuthContext'
-import { useGetTasks } from '@/service/hooks/task.service'
+import { useGetDashboardTasks } from '@/service/hooks/task.service'
 import { addThousandsSeparator } from '@/utils/helper'
 import moment from 'moment'
 import { useMemo } from 'react'
@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom'
 const Dashboard = () => {
   const navigate = useNavigate()
   const { user } = useAuthContext()
-  const { data } = useGetTasks()
+  const { data } = useGetDashboardTasks()
 
   const chartData = useMemo(() => {
     const taskDistribution = data?.chart?.taskDistribution || null;
@@ -37,7 +37,6 @@ const Dashboard = () => {
       priorityLevelsData
     }
   }, [data?.chart])
-
 
   const onSeeMore = () => {
     navigate('/admin/tasks')

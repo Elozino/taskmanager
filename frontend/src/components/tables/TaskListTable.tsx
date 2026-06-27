@@ -1,10 +1,10 @@
 import { TASK_PRIORITY, TASK_STATUS } from '@/types/enum';
 import moment from 'moment';
-import { GetTaskResponseDTO } from '../../service/hooks/task.service';
+import { GetDashboardDataResponseDTO } from '../../service/hooks/task.service';
 
 
 interface TaskListTableProps {
-  tableData: GetTaskResponseDTO['recentTasks'];
+  tableData: GetDashboardDataResponseDTO['recentTasks'];
 }
 const TaskListTable = ({ tableData }: TaskListTableProps) => {
   return (

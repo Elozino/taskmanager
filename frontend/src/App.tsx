@@ -1,13 +1,17 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom"
-import PrivateRoutes from "./routes/PrivateRoutes"
-import { Login, SignUp } from "./pages/auth"
-import { CreateTask, Dashboard, ManageTasks, ManageUsers } from "./pages/admin"
-import { MyTasks, UserDashboard } from "./pages/user"
-import { useAuthContext } from "./context/AuthContext"
-
+import {
+  BrowserRouter,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+} from "react-router-dom";
+import PrivateRoutes from "./routes/PrivateRoutes";
+import { Login, SignUp } from "./pages/auth";
+import { CreateTask, Dashboard, ManageTasks, ManageUsers } from "./pages/admin";
+import { MyTasks, UserDashboard, ViewTaskDetails } from "./pages/user";
+import { useAuthContext } from "./context/AuthContext";
 
 function App() {
-
   return (
     <BrowserRouter>
       <Routes>
@@ -15,7 +19,7 @@ function App() {
         <Route path="/signup" element={<SignUp />} />
 
         {/* admin routes */}
-        <Route element={<PrivateRoutes allowedRoles={['admin']} />}>
+        <Route element={<PrivateRoutes allowedRoles={["admin"]} />}>
           <Route path="/admin/dashboard" element={<Dashboard />} />
           <Route path="/admin/tasks" element={<ManageTasks />} />
           <Route path="/admin/create-task" element={<CreateTask />} />
@@ -23,27 +27,30 @@ function App() {
         </Route>
 
         {/* user routes */}
-        <Route element={<PrivateRoutes allowedRoles={['member']} />}>
+        <Route element={<PrivateRoutes allowedRoles={["member"]} />}>
           <Route path="/user/dashboard" element={<UserDashboard />} />
           <Route path="/user/my-tasks" element={<MyTasks />} />
-          <Route path="/user/task-details/:id" element={<MyTasks />} />
+          <Route path="/user/task-details/:id" element={<ViewTaskDetails />} />
         </Route>
 
         <Route path="/" element={<Root />} />
       </Routes>
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
-
+export default App;
 
 const Root = () => {
   const { user, appLoading } = useAuthContext();
 
-  if (appLoading) <Outlet />
+  if (appLoading) <Outlet />;
 
-  if (!user) return <Navigate to="/login" />
+  if (!user) return <Navigate to="/login" />;
 
-  return user?.role === 'admin' ? <Navigate to="/admin/dashboard" /> : <Navigate to="/user/dashboard" />
-}
+  return user?.role === "admin" ? (
+    <Navigate to="/admin/dashboard" />
+  ) : (
+    <Navigate to="/user/dashboard" />
+  );
+};

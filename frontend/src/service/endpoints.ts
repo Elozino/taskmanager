@@ -25,12 +25,12 @@ export const ENDPOINTS = {
     UPDATE_TODO_CHECKLIST: (taskId: string) => `/tasks/${taskId}/todo`,
   },
   REPORTS: {
-    EXPORT_TASKS: "/reports/export/tasks",
-    EXPORT_USERS: "/reports/export/users",
+    EXPORT_TASKS: "/report/export/tasks",
+    EXPORT_USERS: "/report/export/users",
   },
-  IMAGE:{
-    UPLOAD_IMAGE: '/auth/upload-image'
-  }
+  IMAGE: {
+    UPLOAD_IMAGE: "/auth/upload-image",
+  },
 };
 
 export const TANSTACK_KEYS = Object.freeze({
@@ -40,7 +40,11 @@ export const TANSTACK_KEYS = Object.freeze({
     DASHBOARD_DATA: "dashboard-data",
   },
   USER: {
-    ALL_USERS: 'all-users',
-    USER_BY_ID: 'user-by-id'
-  }
-})
+    ALL_USERS: "all-users",
+    USER_BY_ID: "user-by-id",
+  },
+  REPORT: {
+    TASKS: "tasks-report",
+    USERS: "users-report",
+  },
+});
