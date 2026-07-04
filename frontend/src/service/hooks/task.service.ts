@@ -4,8 +4,21 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { ENDPOINTS, TANSTACK_KEYS } from "../endpoints";
 
+interface ApiErrorResponse {
+  response?: {
+    data?: {
+      message?: string;
+    };
+  };
+}
+
+const hasApiResponseMessage = (error: unknown): error is ApiErrorResponse =>
+  typeof error === "object" && error !== null && "response" in error;
+
 const getTaskMutationErrorMessage = (error: unknown, fallback: string) => {
-  const responseMessage = (error as any)?.response?.data?.message;
+  const responseMessage = hasApiResponseMessage(error)
+    ? error.response?.data?.message
+    : undefined;
   if (typeof responseMessage === "string") return responseMessage;
   if (error instanceof Error && error.name === "ApiError") return error.message;
   return fallback;
@@ -140,7 +153,7 @@ export const useCreateTask = () => {
         queryKey: [TANSTACK_KEYS.TASK.DETAIL, variables.taskId],
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast.error(getTaskMutationErrorMessage(error, "Failed to create task"));
     },
   });
@@ -167,7 +180,7 @@ export const useUpdateTask = () => {
         queryKey: [TANSTACK_KEYS.TASK.ALL, TANSTACK_KEYS.TASK.DETAIL],
       });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast.error(getTaskMutationErrorMessage(error, "Failed to update task"));
     },
   });
@@ -204,7 +217,7 @@ export const useDeleteTask = () => {
         method: "DELETE",
         url: ENDPOINTS.TASKS.DELETE_TASK(taskId),
       }),
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast.error(getTaskMutationErrorMessage(error, "Failed to delete task"));
     },
     onSuccess: () => {
@@ -240,7 +253,7 @@ export const useDeleteTaskById = (taskId: string) => {
       toast.success("Task deleted successfully");
       queryClient.invalidateQueries({ queryKey: [TANSTACK_KEYS.TASK.ALL] });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast.error(getTaskMutationErrorMessage(error, "Failed to delete task"));
     },
   });

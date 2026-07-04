@@ -71,7 +71,7 @@ const ViewTaskDetails: FC = () => {
         <ErrorState
           className="mt-5"
           title="Task details could not load"
-          description={(error as any)?.message || "Failed to load task details"}
+          description={error?.message || "Failed to load task details"}
           onAction={() => refetch()}
         />
       </DashboardLayout>

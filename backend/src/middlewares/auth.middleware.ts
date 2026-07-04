@@ -14,6 +14,7 @@ const protect = async (req: Request, res: Response, next: NextFunction) => {
       const user = await userModel.findById(decode.id).select("-password");
       if (!user) {
         res.status(404).json({ message: "User not found" });
+        return;
       }
       req.user = user;
       next();

@@ -8,7 +8,7 @@ import { axiosClient } from "@/config/axios";
 import { showToast } from "@/config/toast";
 
 export const useGetAllUsers = () => {
-  return useCustomTanstackQuery({
+  return useCustomTanstackQuery<GetAllUsersResponseDTO[], Error>({
     queryKey: [TANSTACK_KEYS.USER.ALL_USERS],
     queryFn: async () =>
       await axiosClient<GetAllUsersResponseDTO[]>({

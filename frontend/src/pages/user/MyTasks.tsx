@@ -63,7 +63,7 @@ const MyTasks = () => {
           <ErrorState
             className="mt-4"
             title="Tasks could not load"
-            description={(error as any)?.message || "Failed to load tasks"}
+            description={error?.message || "Failed to load tasks"}
             onAction={() => refetch()}
           />
         ) : !allTasks?.tasks?.length ? (
