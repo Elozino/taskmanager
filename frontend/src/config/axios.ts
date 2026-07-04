@@ -1,6 +1,14 @@
 import { BASE_URL } from "@/service/endpoints";
 import axios, { AxiosRequestConfig } from "axios";
-import { getItem } from "./storage";
+import { getItem, removeItem } from "./storage";
+
+const AUTH_PAGES = ["/login", "/signup"];
+const AUTH_ENDPOINTS = ["/auth/login", "/auth/register"];
+
+const isAuthPage = () => AUTH_PAGES.includes(window.location.pathname);
+
+const isAuthEndpoint = (url?: string) =>
+  Boolean(url && AUTH_ENDPOINTS.some((endpoint) => url.includes(endpoint)));
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
@@ -28,7 +36,13 @@ axiosInstance.interceptors.response.use(
   (error) => {
     if (error.response) {
       if (error.response.status === 401) {
-        window.location.href = "/login";
+        const shouldRedirectToLogin =
+          !isAuthPage() && !isAuthEndpoint(error.config?.url);
+
+        if (shouldRedirectToLogin) {
+          removeItem("token");
+          window.location.replace("/login");
+        }
       } else if (error?.response.status === 500) {
         return Promise.reject(
           new Error("A server error occurred. Please try again later.")
@@ -73,6 +87,10 @@ export async function axiosClient<T>(config: AxiosRequestConfig): Promise<T> {
 
       // Default Axios error
       throw new Error(error.message);
+    }
+
+    if (error instanceof Error) {
+      throw error;
     }
 
     // Non-Axios errors (edge cases)

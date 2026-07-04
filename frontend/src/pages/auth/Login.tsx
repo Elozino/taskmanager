@@ -9,9 +9,13 @@ import { Link } from 'react-router-dom'
 const Login = () => {
   const { handleSubmit, register, formState: { errors } } = useForm<LoginPayload>()
 
-  const { mutateAsync } = useLogin();
+  const { mutateAsync, isPending } = useLogin();
 
-  const onSubmit = (data: LoginPayload) => mutateAsync(data)
+  const onSubmit = (data: LoginPayload) => {
+    void mutateAsync(data).catch(() => {
+      // Mutation hook already surfaces the user-facing error toast.
+    });
+  }
 
   return (
     <AuthLayout>
@@ -40,8 +44,8 @@ const Login = () => {
             })}
           />
           {errors && <p className='text-xs text-red-500 pb-2.5'>{errors.password?.message || errors.email?.message}</p>}
-          <button className="btn-primary">
-            Launch Dashboard
+          <button disabled={isPending} className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed">
+            {isPending ? "Launching..." : "Launch Dashboard"}
           </button>
 
           <p className='text-[13px] text-ink/70 mt-3 dark:text-white/70'>Don't have an account? {' '}

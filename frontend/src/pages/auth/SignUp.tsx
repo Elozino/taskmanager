@@ -27,9 +27,13 @@ const SignUp = () => {
 
     clearErrors("profileImageUrl");
 
-    const dataURI = await uploadImage(image)
-    if (dataURI) {
-      await mutateAsync({ ...data, profileImageUrl: dataURI?.imageUrl });
+    try {
+      const dataURI = await uploadImage(image)
+      if (dataURI) {
+        await mutateAsync({ ...data, profileImageUrl: dataURI?.imageUrl });
+      }
+    } catch {
+      // Mutation hooks already surface the user-facing error toast.
     }
   };
 
