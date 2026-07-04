@@ -11,11 +11,7 @@ const Login = () => {
 
   const { mutateAsync, isPending } = useLogin();
 
-  const onSubmit = (data: LoginPayload) => {
-    void mutateAsync(data).catch(() => {
-      // Mutation hook already surfaces the user-facing error toast.
-    });
-  }
+  const onSubmit = (data: LoginPayload) => mutateAsync(data);
 
   return (
     <AuthLayout>
