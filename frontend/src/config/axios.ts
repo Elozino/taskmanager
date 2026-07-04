@@ -10,9 +10,57 @@ const isAuthPage = () => AUTH_PAGES.includes(window.location.pathname);
 const isAuthEndpoint = (url?: string) =>
   Boolean(url && AUTH_ENDPOINTS.some((endpoint) => url.includes(endpoint)));
 
+class ApiError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+export const isApiError = (error: unknown): error is Error =>
+  error instanceof Error && error.name === "ApiError";
+
+const getApiErrorMessage = (data: unknown) => {
+  if (!data || typeof data !== "object") return null;
+
+  const responseData = data as {
+    message?: unknown;
+    error?: unknown;
+    errors?: unknown;
+  };
+
+  if (typeof responseData.message === "string") {
+    return responseData.message;
+  }
+
+  if (
+    responseData.error &&
+    typeof responseData.error === "object" &&
+    "message" in responseData.error &&
+    typeof responseData.error.message === "string"
+  ) {
+    return responseData.error.message;
+  }
+
+  if (Array.isArray(responseData.errors)) {
+    const firstError = responseData.errors.find(Boolean);
+    if (typeof firstError === "string") return firstError;
+    if (
+      firstError &&
+      typeof firstError === "object" &&
+      "message" in firstError &&
+      typeof firstError.message === "string"
+    ) {
+      return firstError.message;
+    }
+  }
+
+  return null;
+};
+
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
-  timeout: 5000,
+  timeout: 60_000,
   timeoutErrorMessage: "Request timed out, check internet and try again",
   headers: {
     "Content-Type": "application/json",
@@ -47,10 +95,6 @@ axiosInstance.interceptors.response.use(
           removeItem("token");
           window.location.replace("/login");
         }
-      } else if (error?.response.status === 500) {
-        return Promise.reject(
-          new Error("A server error occurred. Please try again later.")
-        );
       }
     } else if (error?.code === "ECONNABORTED") {
       return Promise.reject(
@@ -84,9 +128,15 @@ export async function axiosClient<T>(config: AxiosRequestConfig): Promise<T> {
         );
       }
 
-      // If server sent a response with an error message
-      if (error.response?.data?.message) {
-        throw new Error(error.response.data.message);
+      const apiErrorMessage = getApiErrorMessage(error.response?.data);
+      if (apiErrorMessage) {
+        throw new ApiError(apiErrorMessage);
+      }
+
+      if (error.request && !error.response) {
+        throw new Error(
+          "No response from server. Check your connection, API URL, or CORS settings and try again."
+        );
       }
 
       // Default Axios error

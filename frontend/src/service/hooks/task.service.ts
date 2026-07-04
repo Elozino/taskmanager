@@ -4,6 +4,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { ENDPOINTS, TANSTACK_KEYS } from "../endpoints";
 
+const getTaskMutationErrorMessage = (error: unknown, fallback: string) => {
+  const responseMessage = (error as any)?.response?.data?.message;
+  if (typeof responseMessage === "string") return responseMessage;
+  if (error instanceof Error && error.name === "ApiError") return error.message;
+  return fallback;
+};
+
 export interface GetDashboardDataResponseDTO {
   statistics: Statistics;
   chart: Chart;
@@ -134,7 +141,7 @@ export const useCreateTask = () => {
       });
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to create task");
+      toast.error(getTaskMutationErrorMessage(error, "Failed to create task"));
     },
   });
 };
@@ -161,7 +168,7 @@ export const useUpdateTask = () => {
       });
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to update task");
+      toast.error(getTaskMutationErrorMessage(error, "Failed to update task"));
     },
   });
 };
@@ -198,7 +205,7 @@ export const useDeleteTask = () => {
         url: ENDPOINTS.TASKS.DELETE_TASK(taskId),
       }),
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to delete task");
+      toast.error(getTaskMutationErrorMessage(error, "Failed to delete task"));
     },
     onSuccess: () => {
       toast.success("Task deleted successfully");
@@ -234,7 +241,7 @@ export const useDeleteTaskById = (taskId: string) => {
       queryClient.invalidateQueries({ queryKey: [TANSTACK_KEYS.TASK.ALL] });
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to delete task");
+      toast.error(getTaskMutationErrorMessage(error, "Failed to delete task"));
     },
   });
 };
