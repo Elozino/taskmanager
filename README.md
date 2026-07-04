@@ -11,6 +11,22 @@ Mission control for your team's work — a full-stack task management platform w
 
 ---
 
+## Screenshots
+
+| Login | Dashboard |
+|---|---|
+| ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
+| Create Task | Manage Tasks |
+|---|---|
+| ![Create Task](docs/screenshots/create-task.png) | ![Manage Tasks](docs/screenshots/manage-tasks.png) |
+
+| Team Members |
+|---|
+| ![Team Members](docs/screenshots/team-members.png) |
+
+---
+
 ## Project Snapshot
 
 ```
