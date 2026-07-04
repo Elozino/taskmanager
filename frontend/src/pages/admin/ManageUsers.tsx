@@ -41,7 +41,7 @@ const ManageUsers = () => {
           <ErrorState
             className="mt-4"
             title="Team members could not load"
-            description={(error as any)?.message || "Failed to load users"}
+            description={error?.message || "Failed to load users"}
             onAction={() => refetch()}
           />
         ) : !users?.length ? (

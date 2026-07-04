@@ -1,11 +1,20 @@
 import { Request, Response } from "express";
+import { Types } from "mongoose";
 import taskModel from "../models/task.model";
 import excelJS from "exceljs";
 import userModel from "../models/user.model";
 
+interface AssignedUser {
+  _id: Types.ObjectId;
+  name?: string;
+  email?: string;
+}
+
 const exportTaskReport = async (req: Request, res: Response) => {
   try {
-    const tasks = await taskModel.find().populate("assignedTo", "name email");
+    const tasks = await taskModel
+      .find()
+      .populate<{ assignedTo: AssignedUser[] }>("assignedTo", "name email");
 
     const workbook = new excelJS.Workbook();
     const worksheet = workbook.addWorksheet("Tasks Report");
@@ -24,7 +33,7 @@ const exportTaskReport = async (req: Request, res: Response) => {
       const assignedTo = Array.isArray(task.assignedTo)
         ? task.assignedTo
             .map(
-              (user: any) => `${user?.name || "Unknown"} ${user?.email || ""}`,
+              (user) => `${user?.name || "Unknown"} ${user?.email || ""}`,
             )
             .join(", ")
         : "Unassigned";
@@ -53,18 +62,27 @@ const exportTaskReport = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Server error", error });
   }
 };
+interface UserReportEntry {
+  name?: string;
+  email?: string;
+  taskCount: number;
+  pendingTasks: number;
+  completedTasks: number;
+  inProgressTasks: number;
+}
+
 const exportUserReport = async (req: Request, res: Response) => {
   try {
     const users = await userModel.find().select("name email _id").lean();
 
     const userTasks = await taskModel
       .find()
-      .populate("assignedTo", "name email _id");
+      .populate<{ assignedTo: AssignedUser[] }>("assignedTo", "name email _id");
 
-    const userTaskMap: any = {};
+    const userTaskMap: Record<string, UserReportEntry> = {};
 
-    users.forEach((user: any) => {
-      userTaskMap[user?._id] = {
+    users.forEach((user) => {
+      userTaskMap[user._id.toString()] = {
         name: user?.name,
         email: user?.email,
         taskCount: 0,
@@ -76,15 +94,16 @@ const exportUserReport = async (req: Request, res: Response) => {
 
     userTasks.forEach((task) => {
       if (task.assignedTo) {
-        task.assignedTo?.forEach((user: any) => {
-          if (userTaskMap[user?._id]) {
-            userTaskMap[user?._id].taskCount++;
+        task.assignedTo?.forEach((user) => {
+          const userId = user._id.toString();
+          if (userTaskMap[userId]) {
+            userTaskMap[userId].taskCount++;
             if (task.status === "Pending")
-              userTaskMap[user?._id].pendingTasks++;
+              userTaskMap[userId].pendingTasks++;
             if (task.status === "Completed")
-              userTaskMap[user?._id].completedTasks++;
+              userTaskMap[userId].completedTasks++;
             if (task.status === "In Progress")
-              userTaskMap[user?._id].inProgressTasks++;
+              userTaskMap[userId].inProgressTasks++;
           }
         });
       }

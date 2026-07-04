@@ -61,7 +61,7 @@ const Dashboard = () => {
         <ErrorState
           className="my-5"
           title="Dashboard could not load"
-          description={(error as any)?.message || "Failed to load dashboard data"}
+          description={error?.message || "Failed to load dashboard data"}
           onAction={() => refetch()}
         />
       </DashboardLayout>

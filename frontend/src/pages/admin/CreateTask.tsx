@@ -137,7 +137,7 @@ const CreateTask = () => {
         <ErrorState
           className="mt-5"
           title="Task could not load"
-          description={(taskError as any)?.message || "Failed to load task"}
+          description={taskError?.message || "Failed to load task"}
           onAction={() => refetchTask()}
         />
       </DashboardLayout>

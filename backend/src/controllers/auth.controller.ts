@@ -3,10 +3,6 @@ import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { Types } from "mongoose";
 import userModel from "../models/user.model";
-import { IUser } from "../types/user.types";
-interface AuthenticatedRequest extends Request {
-  user?: IUser;
-}
 
 export const secret = process.env.JWT_SECRET as string;
 const generateToken = (userId: Types.ObjectId) => {
@@ -98,7 +94,7 @@ const loginUser = async (req: Request, res: Response) => {
   }
 };
 
-const getUserProfile = async (req: AuthenticatedRequest, res: Response) => {
+const getUserProfile = async (req: Request, res: Response) => {
   try {
     const userId = req.user?._id;
     const user = await userModel.findById(userId).select("-password");
@@ -116,7 +112,7 @@ const getUserProfile = async (req: AuthenticatedRequest, res: Response) => {
   }
 };
 
-const updateUserProfile = async (req: AuthenticatedRequest, res: Response) => {
+const updateUserProfile = async (req: Request, res: Response) => {
   try {
     const userId = req.user?._id;
     const user = await userModel.findById(userId);
