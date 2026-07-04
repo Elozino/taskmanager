@@ -42,10 +42,13 @@ const ManageTasks = () => {
       <div className="my-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl md:text-2xl font-medium">My Tasks</h2>
+            <div>
+              <p className="text-xs font-extrabold uppercase text-primary">Operations board</p>
+              <h2 className="mt-1 text-2xl md:text-3xl font-extrabold text-ink dark:text-white">My Tasks</h2>
+            </div>
 
             <button
-              onClick={handleDownloadReport}
+              onClick={() => handleDownloadReport()}
               className="flex lg:hidden download-btn"
             >
               <LuFileSpreadsheet className="text-lg" />
@@ -62,7 +65,7 @@ const ManageTasks = () => {
               />
 
               <button
-                onClick={handleDownloadReport}
+                onClick={() => handleDownloadReport()}
                 className="hidden lg:flex download-btn"
               >
                 <LuFileSpreadsheet className="text-lg" />
@@ -87,7 +90,7 @@ const ManageTasks = () => {
             <p className="text-gray-500 text-sm">No tasks found</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
             {allTasks.tasks.map((task) => (
               <TaskCard
                 key={task._id}

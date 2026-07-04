@@ -19,7 +19,8 @@ const SelectDropDown: React.FC<SelectDropDownProps> = ({ options, name, placehol
   return (
     <div className='relative w-full'>
       <button
-        className='w-full text-sm text-black outline-none bg-white border border-slate-100 px-2.5 py-3 rounded-md mt-2 flex justify-between items-center'
+        type="button"
+        className='w-full text-sm text-ink outline-none bg-white border border-black/10 px-3.5 py-3 rounded-lg mt-2 flex justify-between items-center shadow-sm shadow-black/5 dark:text-white dark:bg-white/[0.06] dark:border-white/10'
         onClick={() => setIsOpen(!isOpen)}
       >
         {value ? options?.find(opt => opt.value === value)?.label : placeholder}
@@ -28,11 +29,11 @@ const SelectDropDown: React.FC<SelectDropDownProps> = ({ options, name, placehol
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <ul className='absolute w-full bg-white border border-slate-100 rounded-md mt-1 shadow-md z-10'>
+        <ul className='absolute w-full bg-white border border-black/10 rounded-lg mt-1 shadow-xl shadow-black/10 z-10 overflow-hidden dark:bg-[#151824] dark:border-white/10'>
           {options.map((option) => (
             <li
               key={option.value}
-              className='px-3 py-2 text-sm cursor-pointer hover:bg-gray-100'
+              className='px-3 py-2 text-sm font-semibold cursor-pointer hover:bg-primary/5 dark:text-white dark:hover:bg-primary/15'
               onClick={() => handleSelect(option.value)}
             >
               {option.label}

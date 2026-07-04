@@ -8,27 +8,27 @@ interface TaskListTableProps {
 }
 const TaskListTable = ({ tableData }: TaskListTableProps) => {
   return (
-    <div className='overflow-x-auto p-0 rounded-lg mt-3'>
+    <div className='overflow-x-auto p-0 rounded-lg mt-3 border border-black/5 dark:border-white/10'>
       <table className="min-w-full">
-        <thead>
+        <thead className='bg-ink/[0.03] dark:bg-white/[0.04]'>
           <tr className="text-left">
-            <th className="py-3 px-4 text-gray-800 font-medium text-sm">Name</th>
-            <th className="py-3 px-4 text-gray-800 font-medium text-sm">Status</th>
-            <th className="py-3 px-4 text-gray-800 font-medium text-sm">Priority</th>
-            <th className="py-3 px-4 text-gray-800 font-medium text-sm hidden md:table-cell">Created On</th>
+            <th className="py-3 px-4 text-ink/70 font-extrabold text-sm dark:text-white/70">Name</th>
+            <th className="py-3 px-4 text-ink/70 font-extrabold text-sm dark:text-white/70">Status</th>
+            <th className="py-3 px-4 text-ink/70 font-extrabold text-sm dark:text-white/70">Priority</th>
+            <th className="py-3 px-4 text-ink/70 font-extrabold text-sm hidden md:table-cell dark:text-white/70">Created On</th>
           </tr>
         </thead>
         <tbody>
           {tableData.map((task) => (
-            <tr key={task?._id} className="border-t border-gray-200">
-              <td className="my-3 mx-4 text-gray-700 text-sm line-clamp-1 overflow-hidden">{task.title}</td>
+            <tr key={task?._id} className="border-t border-black/5 hover:bg-primary/[0.03] transition dark:border-white/10 dark:hover:bg-primary/10">
+              <td className="p-4 text-ink text-sm font-semibold line-clamp-1 overflow-hidden dark:text-white">{task.title}</td>
               <td className='p-4'>
-                <span className={`px-2 p-1 text-xs rounded inline-block ${getStatusBadgeColor(task.status)}`}>{task.status}</span>
+                <span className={`px-2 py-1 text-xs font-bold rounded-full inline-block ${getStatusBadgeColor(task.status)}`}>{task.status}</span>
               </td>
               <td className='p-4'>
-                <span className={`px-2 py-1text-xs rounded inline-block ${getPriorityBadgeColor(task.priority)}`}>{task.priority}</span>
+                <span className={`px-2 py-1 text-xs font-bold rounded-full inline-block ${getPriorityBadgeColor(task.priority)}`}>{task.priority}</span>
               </td>
-              <td className='p-4 text-gray-700 text-sm text-nowrap hidden md:table-cell'>
+              <td className='p-4 text-ink/65 text-sm font-medium text-nowrap hidden md:table-cell dark:text-white/60'>
                 {task.createdAt ? moment(task.createdAt).format('Do, MMM YYYY') : 'N/A'}
               </td>
             </tr>
@@ -44,11 +44,11 @@ export default TaskListTable
 const getStatusBadgeColor = (status: TASK_STATUS) => {
   switch (status) {
     case TASK_STATUS.PENDING:
-      return 'bg-green-100 text-green-500 border border-green-200';
+      return 'bg-goldflare/10 text-goldflare border border-goldflare/20';
     case TASK_STATUS.IN_PROGRESS:
-      return 'bg-purple-100 text-purple-500 border border-purple-200';
+      return 'bg-tealcore/10 text-tealcore border border-tealcore/20';
     case TASK_STATUS.COMPLETED:
-      return 'bg-cyan-100 text-cyan-500 border border-cyan-200';
+      return 'bg-success/10 text-success border border-success/20';
     default:
       return 'bg-gray-100 text-gray-500 border border-gray-200';
   }
@@ -57,11 +57,11 @@ const getStatusBadgeColor = (status: TASK_STATUS) => {
 const getPriorityBadgeColor = (priority: TASK_PRIORITY) => {
   switch (priority) {
     case TASK_PRIORITY.HIGH:
-      return 'bg-red-100 text-red-500 border border-red-200';
+      return 'bg-primary/10 text-primary border border-primary/20';
     case TASK_PRIORITY.MEDIUM:
-      return 'bg-orange-100 text-orange-500 border border-orange-200';
+      return 'bg-goldflare/10 text-goldflare border border-goldflare/20';
     case TASK_PRIORITY.LOW:
-      return 'bg-green-100 text-green-500 border border-green-200';
+      return 'bg-tealcore/10 text-tealcore border border-tealcore/20';
     default:
       return 'bg-gray-100 text-gray-500 border border-gray-200';
   }

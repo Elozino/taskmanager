@@ -2,9 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/taskflow.svg" />
+    <link rel="icon" type="image/svg+xml" href="/stellarops.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TaskFlow</title>
+    <meta name="theme-color" content="#10121b" />
+    <meta name="description" content="StellarOps — mission control for your team's work. Role-based dashboards, real-time task tracking, and effortless collaboration." />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem("stellarops-theme");
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var resolvedTheme = theme || (prefersDark ? "dark" : "light");
+          document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
+          document.documentElement.dataset.theme = resolvedTheme;
+        } catch (_error) {}
+      })();
+    </script>
+    <title>StellarOps · Mission Control for Work</title>
   </head>
   <body>
     <div id="root"></div>

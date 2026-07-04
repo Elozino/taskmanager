@@ -58,7 +58,7 @@ const CreateTask = () => {
   const { mutateAsync, isPending } = useCreateTask();
   const { mutateAsync: updateTaskAsync, isPending: isUpdatePending } =
     useUpdateTask();
-  const { mutateAsync: deleteTaskAsync, isPending: isDeletePending } =
+  const { mutateAsync: deleteTaskAsync } =
     useDeleteTaskById(taskId);
 
   const {
@@ -142,15 +142,18 @@ const CreateTask = () => {
   return (
     <DashboardLayout activeMenu="Create Task">
       <div className="mt-5">
-        <div className="grid grid-cols-1 md:grid-cols-4 mt-4">
-          <div className="form-card col-span-3">
+        <div className="grid grid-cols-1 xl:grid-cols-4 mt-4">
+          <div className="form-card xl:col-span-3">
             <div className="flex item-center justify-between">
-              <h2 className="text-xl md:text-xl font-medium">
-                {taskId ? "Update Task" : "Create Task"}
-              </h2>
+              <div>
+                <p className="text-xs font-extrabold uppercase text-primary">Mission builder</p>
+                <h2 className="mt-1 text-2xl font-extrabold text-ink dark:text-white">
+                  {taskId ? "Update Task" : "Create Task"}
+                </h2>
+              </div>
               {taskId && (
                 <button
-                  className="flex items-center gap-1.5 text-[13px] font-medium text-rose-500 bg-rose-50 rounded px-2 py-1 border border-rose-100 hover:border-rose-300 cursor-pointer"
+                  className="flex items-center gap-1.5 text-[13px] font-bold text-primary bg-primary/10 rounded-lg px-3 py-2 border border-primary/20 hover:border-primary/50 cursor-pointer"
                   onClick={() => setOpenDeleteAlert(true)}
                 >
                   <LuTrash2 className="text-base" />
@@ -159,7 +162,7 @@ const CreateTask = () => {
               )}
             </div>
             <div className="mt-4">
-              <label htmlFor="title" className="text-xs font-medium">
+              <label htmlFor="title" className="text-xs font-bold text-ink dark:text-white">
                 Task Title
               </label>
               <input
@@ -173,7 +176,7 @@ const CreateTask = () => {
             <div className="mt-4">
               <label
                 htmlFor="description"
-                className="text-xs font-medium text-slate-600"
+                className="text-xs font-bold text-ink dark:text-white"
               >
                 Description
               </label>
@@ -188,11 +191,11 @@ const CreateTask = () => {
               />
             </div>
 
-            <div className="grid grid-cols-2 xs:grid-cols-1 gap-4 mt-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
               <div className="">
                 <label
                   htmlFor="priority"
-                  className="text-xs font-medium text-slate-600"
+                  className="text-xs font-bold text-ink dark:text-white"
                 >
                   Priority
                 </label>
@@ -210,7 +213,7 @@ const CreateTask = () => {
               <div>
                 <label
                   htmlFor="dueDate"
-                  className="text-xs font-medium text-slate-600"
+                  className="text-xs font-bold text-ink dark:text-white"
                 >
                   Due Date
                 </label>
@@ -224,7 +227,7 @@ const CreateTask = () => {
             </div>
 
             <div className="col-span-12 md:col-span-3 mt-4">
-              <label htmlFor="" className="text-xs font-medium text-slate-600">
+              <label htmlFor="" className="text-xs font-bold text-ink dark:text-white">
                 Assign To
               </label>
               <SelectUsers
@@ -237,7 +240,7 @@ const CreateTask = () => {
             </div>
 
             <div className="mt-3">
-              <label className="text-xs font-medium text-slate-600">
+              <label className="text-xs font-bold text-ink dark:text-white">
                 TODO Checklist
               </label>
               <TodoListInput
@@ -250,7 +253,7 @@ const CreateTask = () => {
             </div>
 
             <div className="mt-3">
-              <label className="text-xs font-medium text-slate-600">
+              <label className="text-xs font-bold text-ink dark:text-white">
                 Add Attachments
               </label>
               <AttachmentsInput

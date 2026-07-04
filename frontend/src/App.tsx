@@ -10,6 +10,7 @@ import { Login, SignUp } from "./pages/auth";
 import { CreateTask, Dashboard, ManageTasks, ManageUsers } from "./pages/admin";
 import { MyTasks, UserDashboard, ViewTaskDetails } from "./pages/user";
 import { useAuthContext } from "./context/AuthContext";
+import Profile from "./pages/Profile";
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
           <Route path="/admin/tasks" element={<ManageTasks />} />
           <Route path="/admin/create-task" element={<CreateTask />} />
           <Route path="/admin/users" element={<ManageUsers />} />
+          <Route path="/admin/profile" element={<Profile />} />
         </Route>
 
         {/* user routes */}
@@ -31,6 +33,7 @@ function App() {
           <Route path="/user/dashboard" element={<UserDashboard />} />
           <Route path="/user/my-tasks" element={<MyTasks />} />
           <Route path="/user/task-details/:id" element={<ViewTaskDetails />} />
+          <Route path="/user/profile" element={<Profile />} />
         </Route>
 
         <Route path="/" element={<Root />} />

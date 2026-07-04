@@ -1,7 +1,15 @@
 import React, { useRef } from 'react';
 import { LuTrash, LuUpload, LuUser } from 'react-icons/lu';
 
-const ImageSelector = ({ image, setImage }: { image: File | undefined, setImage: React.Dispatch<React.SetStateAction<File | undefined>> }) => {
+const ImageSelector = ({
+  image,
+  imageUrl,
+  setImage,
+}: {
+  image: File | undefined,
+  imageUrl?: string | null,
+  setImage: React.Dispatch<React.SetStateAction<File | undefined>>
+}) => {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -19,7 +27,7 @@ const ImageSelector = ({ image, setImage }: { image: File | undefined, setImage:
     <div className='flex justify-center mb-6'>
       <input type="file" accept="image/*" ref={inputRef} className='hidden' onChange={handleFileChange} />
 
-      {!image ? (
+      {!image && !imageUrl ? (
         <div className=" size-20 flex items-center justify-center bg-blue-100/50 rounded-full relative cursor-pointer">
           <LuUser className='text-4xl text-primary' />
           <button
@@ -32,13 +40,13 @@ const ImageSelector = ({ image, setImage }: { image: File | undefined, setImage:
         </div>
       ) : (
         <div className="relative">
-          <img src={URL.createObjectURL(image)} alt="profile photo" className='w-20 h-20 object-cover rounded-full' />
+          <img src={image ? URL.createObjectURL(image) : imageUrl ?? ""} alt="profile photo" className='w-20 h-20 object-cover rounded-full' />
           <button
             type='button'
-            className='size-8 flex items-center justify-center bg-red-500 text-white rounded-full absolute -bottom-1 -right-1 cursor-pointer'
-            onClick={removeImage}
+            className='size-8 flex items-center justify-center bg-primary text-white rounded-full absolute -bottom-1 -right-1 cursor-pointer'
+            onClick={() => image ? removeImage() : inputRef.current?.click()}
           >
-            <LuTrash />
+            {image ? <LuTrash /> : <LuUpload />}
           </button>
         </div>
       )}

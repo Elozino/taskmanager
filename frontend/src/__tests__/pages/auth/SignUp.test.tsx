@@ -31,7 +31,7 @@ const renderWithRouter = (ui: React.ReactElement) => {
 describe("SignUp", () => {
   it("renders the create account heading", () => {
     renderWithRouter(<SignUp />);
-    expect(screen.getByText("Create an account")).toBeInTheDocument();
+    expect(screen.getByText("Create your command profile")).toBeInTheDocument();
   });
 
   it("renders all form fields", () => {

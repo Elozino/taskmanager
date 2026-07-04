@@ -7,7 +7,7 @@ interface IPrivateRoutes {
   allowedRoles: Roles[]
 }
 
-const PrivateRoutes: FC<IPrivateRoutes> = ({ allowedRoles }) => {
+const PrivateRoutes: FC<IPrivateRoutes> = () => {
 
   // if(!allowedRoles.includes('admin')) {
   //   return <h1>Access Denied</h1>

@@ -1,31 +1,28 @@
 import { describe, it, expect } from "vitest";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import Progress from "@/components/layouts/Progress";
 
 describe("Progress", () => {
   it("renders a progress bar", () => {
-    const { container } = render(<Progress progress={50} status="Pending" />);
-    const bar = container.querySelector(".h-1\\.5");
-    expect(bar).toBeInTheDocument();
+    render(<Progress progress={50} status="Pending" />);
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
   });
 
   it("renders with 0% progress", () => {
-    const { container } = render(<Progress progress={0} status="Pending" />);
-    expect(container.querySelector(".h-1\\.5")).toBeInTheDocument();
+    render(<Progress progress={0} status="Pending" />);
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
   });
 
   it("renders with 100% progress", () => {
-    const { container } = render(
-      <Progress progress={100} status="Completed" />
-    );
-    expect(container.querySelector(".h-1\\.5")).toBeInTheDocument();
+    render(<Progress progress={100} status="Completed" />);
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
   });
 
   it("applies correct color for In Progress status", () => {
     const { container } = render(
       <Progress progress={50} status="In Progress" />
     );
-    const bar = container.querySelector(".bg-cyan-500");
+    const bar = container.querySelector("[style*='rgb(20, 184, 166)']");
     expect(bar).toBeInTheDocument();
   });
 
@@ -33,13 +30,13 @@ describe("Progress", () => {
     const { container } = render(
       <Progress progress={100} status="Completed" />
     );
-    const bar = container.querySelector(".bg-indigo-500");
+    const bar = container.querySelector("[style*='rgb(34, 197, 94)']");
     expect(bar).toBeInTheDocument();
   });
 
   it("applies default color for Pending status", () => {
     const { container } = render(<Progress progress={0} status="Pending" />);
-    const bar = container.querySelector(".bg-violet-500");
+    const bar = container.querySelector("[style*='rgb(108, 92, 231)']");
     expect(bar).toBeInTheDocument();
   });
 });

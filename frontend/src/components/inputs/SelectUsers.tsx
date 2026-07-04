@@ -13,12 +13,7 @@ const SelectUsers: React.FC<SelectUsersProps> = ({ selectedUsers, setSelectedUse
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [tempSelectedUsers, setTempSelectedUsers] = useState<string[]>([])
 
-  const { data: allUsers, isPending: isGettingUsers } = useGetAllUsers()
-
-
-  const handleOpenModal = () => {
-    setIsModalOpen(true)
-  }
+  const { data: allUsers } = useGetAllUsers()
 
   const toggleUserSelection = (userId: string) => {
     if (tempSelectedUsers.includes(userId)) {
@@ -35,6 +30,7 @@ const SelectUsers: React.FC<SelectUsersProps> = ({ selectedUsers, setSelectedUse
 
   const selectedUserAvatars = allUsers?.filter(user => selectedUsers?.includes(user?._id))
     .map(user => user.profileImageUrl)
+    .filter((avatar): avatar is string => Boolean(avatar))
 
 
   useEffect(() => {
@@ -63,16 +59,16 @@ const SelectUsers: React.FC<SelectUsersProps> = ({ selectedUsers, setSelectedUse
           {allUsers?.map(user => (
             <div
               key={user?._id}
-              className='flex items-center gap-4 p-3 border-b border-gray-200'
+              className='flex items-center gap-4 p-3 border-b border-black/5'
             >
               <img
-                src={user?.profileImageUrl}
+                src={user?.profileImageUrl ?? "https://via.placeholder.com/150"}
                 alt={user?.name}
                 className='w-10 h-10 rounded-full object-cover'
               />
               <div className="flex-1">
-                <p className="font-medium text-gray-800">{user?.name}</p>
-                <p className="text-[13px] text-gray-500 tracking-wide">{user?.email}</p>
+                <p className="font-extrabold text-ink dark:text-white">{user?.name}</p>
+                <p className="text-[13px] text-ink/50 dark:text-white/50">{user?.email}</p>
               </div>
               <div>
                 <label htmlFor="selectedUsers"></label>
@@ -82,7 +78,7 @@ const SelectUsers: React.FC<SelectUsersProps> = ({ selectedUsers, setSelectedUse
                   placeholder=''
                   checked={tempSelectedUsers.includes(user?._id)}
                   onChange={() => toggleUserSelection(user?._id)}
-                  className='w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded-full outline-none self-center accent-blue-500'
+                  className='w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded-full outline-none self-center accent-primary'
                 />
               </div>
             </div>

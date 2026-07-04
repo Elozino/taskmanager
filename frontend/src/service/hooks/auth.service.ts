@@ -1,6 +1,7 @@
 import { axiosClient } from "@/config/axios";
 import { setItem } from "@/config/storage";
 import {
+  queryClient,
   useCustomTanstackMutation,
   useCustomTanstackQuery,
 } from "@/config/tanstack-query";
@@ -88,12 +89,13 @@ export const useRegister = () => {
 };
 
 export interface GetProfileResponse {
+  _id: string;
   email: string;
-  password: string;
+  password?: string;
   name: string;
-  profileImageUrl: string;
+  profileImageUrl: string | null;
   role: Roles;
-  token: string;
+  token?: string;
 }
 
 export const useGetProfile = () => {
@@ -108,6 +110,34 @@ export const useGetProfile = () => {
   });
 
   return query;
+};
+
+export interface UpdateProfilePayload {
+  name: string;
+  email: string;
+  password?: string;
+  profileImageUrl?: string | null;
+}
+
+export const useUpdateProfile = () => {
+  const { updateUser } = useAuthContext();
+
+  return useCustomTanstackMutation<GetProfileResponse & { token: string }, Error, UpdateProfilePayload>({
+    mutationFn: async (data) =>
+      axiosClient({
+        method: "PUT",
+        url: ENDPOINTS.AUTH.UPDATE_PROFILE,
+        data,
+      }),
+    onSuccess: (data) => {
+      updateUser(data);
+      queryClient.invalidateQueries({ queryKey: [ENDPOINTS.AUTH.GET_PROFILE] });
+      showToast("Profile updated successfully", { type: "success" });
+    },
+    onError: (error) => {
+      showToast(error?.message, { type: "error" });
+    },
+  });
 };
 
 export const useUploadImage = () => {

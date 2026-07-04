@@ -16,8 +16,9 @@ const Login = () => {
   return (
     <AuthLayout>
       <div className='lg:w-[70%] h-3/4 md:h-full flex flex-col justify-center'>
-        <h3 className='text-xl font-semibold text-black'>Welcome Back</h3>
-        <p className='text-xs text-slate-700 mt-1 mb-6'>Please enter your details to login</p>
+        <p className='text-xs font-extrabold uppercase text-primary'>StellarOps access</p>
+        <h3 className='mt-3 text-3xl font-extrabold text-ink dark:text-white'>Welcome back</h3>
+        <p className='text-sm text-ink/55 mt-2 mb-8 dark:text-white/55'>Enter your details and jump back into mission control.</p>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Input
@@ -40,11 +41,11 @@ const Login = () => {
           />
           {errors && <p className='text-xs text-red-500 pb-2.5'>{errors.password?.message || errors.email?.message}</p>}
           <button className="btn-primary">
-            LOGIN
+            Launch Dashboard
           </button>
 
-          <p className='text-[13px] text-slate-800 mt-3'>Don't have an account? {' '}
-            <Link to="/signup" className='font-medium text-primary underline'>SignUp</Link>
+          <p className='text-[13px] text-ink/70 mt-3 dark:text-white/70'>Don't have an account? {' '}
+            <Link to="/signup" className='font-extrabold text-primary underline'>Create one</Link>
           </p>
         </form>
       </div>

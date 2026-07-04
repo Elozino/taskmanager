@@ -5,6 +5,7 @@ export const ENDPOINTS = {
     REGISTER: "/auth/register",
     LOGIN: "/auth/login",
     GET_PROFILE: "/auth/profile",
+    UPDATE_PROFILE: "/auth/profile",
   },
   USERS: {
     GET_ALL_USERS: "/users",
@@ -12,6 +13,7 @@ export const ENDPOINTS = {
     GET_USER_BY_ID: (userId: string) => `/users/${userId}`,
     DELETE_USER: (userId: string) => `/users/${userId}`,
     UPDATE_USER: (userId: string) => `/users/${userId}`,
+    UPDATE_USER_ROLE: (userId: string) => `/users/${userId}/role`,
   },
   TASKS: {
     GET_ALL_TASKS: "/tasks",

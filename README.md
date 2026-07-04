@@ -1,6 +1,6 @@
-# TaskFlow
+# StellarOps
 
-A full-stack task management application with role-based dashboards, team collaboration, and Excel report exports.
+Mission control for your team's work — a full-stack task management platform with role-based dashboards, team collaboration, and Excel report exports.
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)
@@ -113,6 +113,8 @@ git clone https://github.com/Elozino/taskmanager.git
 cd taskmanager
 ```
 
+> Repo folder is `taskmanager` for historical reasons — the product is StellarOps.
+
 ### 2. Install dependencies
 
 ```bash
@@ -125,7 +127,7 @@ cd ../backend && pnpm install
 Create `backend/.env`:
 
 ```env
-MONGO_URI=mongodb://localhost:27017/taskflow
+MONGO_URI=mongodb://localhost:27017/stellarops
 JWT_SECRET=your-secret-key
 ADMIN_INVITE_TOKEN=123456
 PORT=5000

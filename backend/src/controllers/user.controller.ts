@@ -4,8 +4,8 @@ import userModel from "../models/user.model";
 
 const getAllUsers = async (_req: Request, res: Response) => {
   try {
-    // get all user from the db with role as 'member' and exclude the password field
-    const users = await userModel.find({ role: "member" }).select("-password");
+    // get all users from the db and exclude the password field
+    const users = await userModel.find({}).select("-password").sort({ createdAt: -1 });
 
     // add task count to each user
     const userWithTaskCount = await Promise.all(
@@ -60,4 +60,35 @@ const deleteUser = async (req: Request, res: Response) => {
   }
 };
 
-export { getAllUsers, getUserById, deleteUser };
+const updateUserRole = async (req: Request, res: Response) => {
+  try {
+    const { role } = req.body;
+
+    if (!["admin", "member"].includes(role)) {
+      res.status(400).json({ message: "Invalid user role" });
+      return;
+    }
+
+    const user = await userModel.findById(req.params.id).select("-password");
+
+    if (!user) {
+      res.status(404).json({ message: "User not found" });
+      return;
+    }
+
+    user.role = role;
+    const updatedUser = await user.save();
+
+    res.status(200).json({
+      message:
+        role === "admin"
+          ? "Admin access granted successfully"
+          : "Admin access removed successfully",
+      user: updatedUser,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+
+export { getAllUsers, getUserById, deleteUser, updateUserRole };

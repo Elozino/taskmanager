@@ -26,7 +26,7 @@ const CustomLegend = ({ payload }: CustomLegendProps) => {
             className="size-2.5 rounded-full"
             style={{ backgroundColor: entry.color }}
           />
-          <span className="text-xs text-gray-700 font-medium">
+          <span className="text-xs text-ink/70 font-bold dark:text-white/70">
             {entry.payload.name}
           </span>
         </div>

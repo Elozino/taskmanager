@@ -116,16 +116,26 @@ const getUserProfile = async (req: AuthenticatedRequest, res: Response) => {
   }
 };
 
-const updateUserProfile = async (req: Request, res: Response) => {
+const updateUserProfile = async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const userId = req.cookies.user;
-    const user = await userModel.findById(userId).select("-password");
-    const { name, email, password } = req.body;
+    const userId = req.user?._id;
+    const user = await userModel.findById(userId);
+    const { name, email, password, profileImageUrl } = req.body;
     if (!user) {
       res.status(404).json({ message: "User not found" });
+      return;
     } else {
+      if (email && email !== user.email) {
+        const existingUser = await userModel.findOne({ email });
+        if (existingUser) {
+          res.status(400).json({ message: "Email is already in use" });
+          return;
+        }
+      }
+
       user.name = name || user.name;
       user.email = email || user.email;
+      user.profileImageUrl = profileImageUrl || user.profileImageUrl;
       user.password = password ? await hashPassword(password) : user.password;
 
       const updatedUser = await user.save();

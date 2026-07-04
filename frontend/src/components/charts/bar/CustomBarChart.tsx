@@ -5,29 +5,30 @@ interface CustomBarChartProp {
   color: string[];
 }
 
-const CustomBarChart = ({ data }: CustomBarChartProp) => {
-  const getBarColor = ({ name }: { name: string }) => {
-    switch (name) {
-      case 'Low':
-        return '#10B981';
-      case 'Medium':
-        return '#F59E0B';
-      case 'High':
-        return '#EF4444';
-      default:
-        return '#6B7280';
-    }
-  }
+interface CustomTooltipPayload {
+  name?: string;
+  value?: number;
+  payload?: {
+    name: string;
+    value: number;
+  };
+}
 
-  const CustomToolTip = ({ active, payload }: { active: boolean; payload: { name: string; value: number }[] }) => {
+const CustomBarChart = ({ data, color }: CustomBarChartProp) => {
+  const getBarColor = (index: number) => color[index] ?? '#6B7280';
+
+  const CustomToolTip = ({ active, payload }: { active?: boolean; payload?: CustomTooltipPayload[] }) => {
     if (active && payload && payload.length) {
-      const data = payload[0];
+      const chartItem = payload[0]?.payload;
+      const label = chartItem?.name ?? payload[0]?.name;
+      const value = chartItem?.value ?? payload[0]?.value;
+
       return (
-        <div className="bg-white p-2 border border-gray-300 rounded-lg shadow-md">
-          <p className="text-xs font-semibold text-purple-800 mb-1">{data?.name}</p>
-          <p className="text-sm text-gray-600">value: {' '}
-            <span className="text-sm font-medium text-gray-900">
-              {data?.value}
+        <div className="bg-white p-3 border border-black/10 rounded-lg shadow-xl shadow-black/10 dark:bg-[#151824] dark:border-white/10">
+          <p className="text-xs font-extrabold text-primary mb-1">{label}</p>
+          <p className="text-sm text-ink/60 dark:text-white/60">Count: {' '}
+            <span className="text-sm font-extrabold text-ink dark:text-white">
+              {value}
             </span>
           </p>
         </div>
@@ -43,23 +44,25 @@ const CustomBarChart = ({ data }: CustomBarChartProp) => {
           <CartesianGrid stroke="none" />
           <XAxis
             dataKey="name"
-            tick={{ fontSize: 12, fill: "#555" }}
+            tick={{ fontSize: 12, fill: "currentColor" }}
+            className="text-ink/55 dark:text-white/55"
             stroke="none"
           />
           <YAxis
-            tick={{ fontSize: 12, fill: "#555" }}
+            tick={{ fontSize: 12, fill: "currentColor" }}
+            className="text-ink/55 dark:text-white/55"
             stroke="none"
           />
           <Tooltip content={<CustomToolTip active={false} payload={data} />} cursor={{ fill: 'transparent' }} />
           <Bar
-            dataKey="value"
-            name="name"
-            fill="#FF8042"
-            radius={[10, 10, 0, 0]}
-            activeBar={{ fill: 'green' }}
+            dataKey={'value'}
+            name="Tasks"
+            fill="#6C5CE7"
+            radius={[10, 10, 3, 3]}
+            activeBar={{ fill: '#10121B' }}
           >
             {data.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={getBarColor(entry)} />
+              <Cell key={`cell-${entry.name}`} fill={getBarColor(index)} />
             ))}
           </Bar>
         </BarChart>

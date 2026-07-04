@@ -9,7 +9,12 @@ process.env.JWT_SECRET = "test-secret";
 process.env.ADMIN_INVITE_TOKEN = "test-token";
 
 import userModel from "@/models/user.model";
-import { registerUser, loginUser, getUserProfile } from "@/controllers/auth.controller";
+import {
+  registerUser,
+  loginUser,
+  getUserProfile,
+  updateUserProfile,
+} from "@/controllers/auth.controller";
 
 const createApp = () => {
   const app = express();
@@ -38,6 +43,26 @@ const createApp = () => {
       res.status(401).json({ message: "Invalid token" });
     }
   }, getUserProfile);
+  app.put("/api/auth/profile", (req, res, next) => {
+    const token = req.headers.authorization?.split(" ")[1];
+    if (!token) {
+      res.status(401).json({ message: "Not authorized" });
+      return;
+    }
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { id: string };
+      userModel.findById(decoded.id).select("-password").then((user) => {
+        if (!user) {
+          res.status(404).json({ message: "User not found" });
+          return;
+        }
+        (req as any).user = user;
+        next();
+      });
+    } catch {
+      res.status(401).json({ message: "Invalid token" });
+    }
+  }, updateUserProfile);
 
   return app;
 };
@@ -192,6 +217,58 @@ describe("Auth Controller", () => {
     it("returns 401 without token", async () => {
       const res = await request(app).get("/api/auth/profile");
       expect(res.status).toBe(401);
+    });
+  });
+
+  describe("PUT /api/auth/profile", () => {
+    it("updates the authenticated user profile", async () => {
+      const registerRes = await request(app)
+        .post("/api/auth/register")
+        .send({
+          name: "Editable User",
+          email: "editable@example.com",
+          password: "password123",
+        });
+
+      const res = await request(app)
+        .put("/api/auth/profile")
+        .set("Authorization", `Bearer ${registerRes.body.token}`)
+        .send({
+          name: "Edited User",
+          email: "edited@example.com",
+          profileImageUrl: "http://example.com/profile.png",
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.name).toBe("Edited User");
+      expect(res.body.email).toBe("edited@example.com");
+      expect(res.body.profileImageUrl).toBe("http://example.com/profile.png");
+      expect(res.body).toHaveProperty("token");
+    });
+
+    it("rejects duplicate profile emails", async () => {
+      await request(app).post("/api/auth/register").send({
+        name: "Existing User",
+        email: "existing@example.com",
+        password: "password123",
+      });
+      const registerRes = await request(app)
+        .post("/api/auth/register")
+        .send({
+          name: "Second User",
+          email: "second@example.com",
+          password: "password123",
+        });
+
+      const res = await request(app)
+        .put("/api/auth/profile")
+        .set("Authorization", `Bearer ${registerRes.body.token}`)
+        .send({
+          email: "existing@example.com",
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBe("Email is already in use");
     });
   });
 });

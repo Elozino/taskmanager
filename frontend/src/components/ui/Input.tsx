@@ -7,10 +7,10 @@ const Input = ({ label, ...props }: { label: string } & React.DetailedHTMLProps<
   const toggleShowPassword = () => setShowPassword(!showPassword)
   return (
     <div className=''>
-      <label htmlFor="" className='text-sm text-slate-800'>{label}</label>
+      <label htmlFor="" className='text-sm font-bold text-ink dark:text-white'>{label}</label>
       <div className="input-box">
         <input
-          className='w-full bg-transparent outline-none'
+          className='w-full bg-transparent outline-none placeholder:text-ink/35 dark:placeholder:text-white/35'
           {...props}
           type={props.type === 'password' ? (!showPassword ? 'password' : 'text') : props.type}
         />
@@ -18,7 +18,7 @@ const Input = ({ label, ...props }: { label: string } & React.DetailedHTMLProps<
           && <>
             {showPassword
               ? <FaRegEye size={22} className='text-primary cursor-pointer' onClick={toggleShowPassword} />
-              : <FaRegEyeSlash size={22} className='text-slate-400 cursor-pointer' onClick={toggleShowPassword} />
+              : <FaRegEyeSlash size={22} className='text-ink/35 cursor-pointer dark:text-white/35' onClick={toggleShowPassword} />
             }
           </>}
       </div>

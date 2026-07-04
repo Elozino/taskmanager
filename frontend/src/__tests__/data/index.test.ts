@@ -41,8 +41,8 @@ describe("PRIORITY_DATA", () => {
 });
 
 describe("SIDE_MENU_DATA", () => {
-  it("has 5 admin menu items", () => {
-    expect(SIDE_MENU_DATA).toHaveLength(5);
+  it("has 6 admin menu items", () => {
+    expect(SIDE_MENU_DATA).toHaveLength(6);
   });
 
   it("includes Dashboard, Manage Tasks, Create Team Member, Logout", () => {
@@ -51,6 +51,7 @@ describe("SIDE_MENU_DATA", () => {
     expect(labels).toContain("Manage Tasks");
     expect(labels).toContain("Create Task");
     expect(labels).toContain("Team Member");
+    expect(labels).toContain("Profile");
     expect(labels).toContain("Logout");
   });
 
@@ -66,14 +67,15 @@ describe("SIDE_MENU_DATA", () => {
 });
 
 describe("USER_SIDE_MENU_DATA", () => {
-  it("has 3 user menu items", () => {
-    expect(USER_SIDE_MENU_DATA).toHaveLength(3);
+  it("has 4 user menu items", () => {
+    expect(USER_SIDE_MENU_DATA).toHaveLength(4);
   });
 
   it("includes Dashboard, My Tasks, Logout", () => {
     const labels = USER_SIDE_MENU_DATA.map((item) => item.label);
     expect(labels).toContain("Dashboard");
     expect(labels).toContain("My Tasks");
+    expect(labels).toContain("Profile");
     expect(labels).toContain("Logout");
   });
 

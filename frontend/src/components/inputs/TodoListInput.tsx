@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { HiMiniPlus, HiOutlineTrash } from 'react-icons/hi2';
 
 export default function TodoListInput({ todoChecklist, setTodoChecklist }: { todoChecklist: string[]; setTodoChecklist: (value: string[]) => void }) {
@@ -20,9 +20,9 @@ export default function TodoListInput({ todoChecklist, setTodoChecklist }: { tod
   return (
     <div>
       {todoChecklist.map((item, index) => (
-          <div key={index} className='flex justify-between bg-gray-50 border border-gray-100 px-3 py-2 rounded-md mt-3 mb-2 '>
-          <p className='text-xs text-black'>
-            <span className='text-xs text-gray-400 font-semibold mr-2'>
+          <div key={index} className='flex justify-between bg-ink/[0.03] border border-black/5 px-3 py-2 rounded-lg mt-3 mb-2 dark:bg-white/[0.04] dark:border-white/10'>
+          <p className='text-xs font-semibold text-ink dark:text-white'>
+            <span className='text-xs text-primary font-extrabold mr-2'>
               {index < 9 ? `0${index + 1}` : index + 1}
             </span>
             {item}
@@ -30,7 +30,7 @@ export default function TodoListInput({ todoChecklist, setTodoChecklist }: { tod
 
 
           <button className='cursor-pointer' onClick={() => handleRemoveOption(index)}>
-            <HiOutlineTrash className='text-lg text-red-500'/>
+            <HiOutlineTrash className='text-lg text-primary'/>
           </button>
         </div>
       ))}
@@ -41,7 +41,7 @@ export default function TodoListInput({ todoChecklist, setTodoChecklist }: { tod
           value={option}
           onChange={(e) => setOption(e.target.value)}
           placeholder="Enter a Task"
-          className='w-full text-[13px] text-black outline-none bg-white border border-gray-100 px-3 py-2 rounded-md'
+          className='w-full text-[13px] text-ink outline-none bg-white border border-black/10 px-3 py-2 rounded-lg shadow-sm shadow-black/5 dark:text-white dark:bg-white/[0.06] dark:border-white/10 dark:placeholder:text-white/35'
         />
         <button className='card-btn text-nowrap' onClick={handleAddOption}>
           <HiMiniPlus className='text-lg' /> Add

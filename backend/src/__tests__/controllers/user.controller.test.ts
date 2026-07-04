@@ -7,7 +7,12 @@ process.env.JWT_SECRET = "test-secret";
 
 import userModel from "@/models/user.model";
 import taskModel from "@/models/task.model";
-import { getAllUsers, getUserById, deleteUser } from "@/controllers/user.controller";
+import {
+  getAllUsers,
+  getUserById,
+  deleteUser,
+  updateUserRole,
+} from "@/controllers/user.controller";
 
 const createApp = () => {
   const app = express();
@@ -35,6 +40,7 @@ const createApp = () => {
 
   app.get("/api/users", authMiddleware, getAllUsers);
   app.get("/api/users/:id", authMiddleware, getUserById);
+  app.patch("/api/users/:id/role", authMiddleware, updateUserRole);
   app.delete("/api/users/:id", authMiddleware, deleteUser);
 
   return app;
@@ -118,6 +124,50 @@ describe("User Controller", () => {
 
       const deleted = await userModel.findById(userToDelete._id);
       expect(deleted).toBeNull();
+    });
+  });
+
+  describe("PATCH /api/users/:id/role", () => {
+    it("grants admin access to a user", async () => {
+      const admin = await createTestUser({
+        email: "admin-role-user@example.com",
+        role: "admin",
+      });
+      const member = await createTestUser({
+        email: "member-role-user@example.com",
+      });
+      const token = generateToken(admin._id.toString());
+
+      const res = await request(app)
+        .patch(`/api/users/${member._id}/role`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({ role: "admin" });
+
+      expect(res.status).toBe(200);
+      expect(res.body.message).toBe("Admin access granted successfully");
+      expect(res.body.user.role).toBe("admin");
+
+      const updatedUser = await userModel.findById(member._id);
+      expect(updatedUser?.role).toBe("admin");
+    });
+
+    it("rejects invalid roles", async () => {
+      const admin = await createTestUser({
+        email: "admin-invalid-role@example.com",
+        role: "admin",
+      });
+      const member = await createTestUser({
+        email: "member-invalid-role@example.com",
+      });
+      const token = generateToken(admin._id.toString());
+
+      const res = await request(app)
+        .patch(`/api/users/${member._id}/role`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({ role: "owner" });
+
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBe("Invalid user role");
     });
   });
 });

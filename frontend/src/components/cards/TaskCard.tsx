@@ -12,24 +12,24 @@ interface TaskCardProps {
 const getStatusColor = (status: string) => {
   switch (status) {
     case "Pending":
-      return "text-cyan-500 bg-cyan-50 border border-cyan-500/10";
+      return "text-goldflare bg-goldflare/10 border border-goldflare/20";
     case "In Progress":
-      return "text-blue-500 bg-blue-50 border border-blue-500/10";
+      return "text-tealcore bg-tealcore/10 border border-tealcore/20";
     case "Completed":
-      return "text-lime-500 bg-lime-50 border border-lime-500/20";
+      return "text-success bg-success/10 border border-success/20";
     default:
-      return "text-violet-500 bg-violet-50 border border-violet-500/10";
+      return "text-primary bg-primary/10 border border-primary/20";
   }
 };
 
 const getPriorityColor = (priority: string) => {
   switch (priority) {
     case "Low":
-      return "text-emerald-500 bg-emerald-50 border border-emerald-500/10";
+      return "text-tealcore bg-tealcore/10 border border-tealcore/20";
     case "Medium":
-      return "text-amber-500 bg-amber-50 border border-amber-500/10";
+      return "text-goldflare bg-goldflare/10 border border-goldflare/20";
     case "High":
-      return "text-rose-500 bg-rose-50 border border-rose-500/10";
+      return "text-primary bg-primary/10 border border-primary/20";
     default:
       return "text-gray-500 bg-gray-50 border border-gray-500/10";
   }
@@ -50,33 +50,33 @@ const TaskCard: FC<TaskCardProps> = ({ task, onTaskClick }) => {
   } = task;
   return (
     <div
-      className="bg-white rounded-xl py-4  shadow-md shadow-gray-100 border border-gray-200/50 cursor-pointer"
+      className="group bg-white rounded-lg py-4 shadow-[0_16px_50px_rgba(23,32,28,0.08)] border border-black/5 cursor-pointer transition hover:-translate-y-1 hover:shadow-[0_24px_70px_rgba(23,32,28,0.13)] dark:bg-[#151824] dark:border-white/10 dark:shadow-[0_18px_70px_rgba(0,0,0,0.28)]"
       onClick={() => onTaskClick(task)}
     >
       <div className="flex items-end gap-3 px-4">
         <div
-          className={`text-sm font-medium ${getStatusColor(status)} px-4 py-0.5 rounded`}
+          className={`text-xs font-extrabold ${getStatusColor(status)} px-3 py-1 rounded-full`}
         >
           {status}
         </div>
         <div
-          className={`text-sm font-medium ${getPriorityColor(priority)} px-4 py-0.5 rounded`}
+          className={`text-xs font-extrabold ${getPriorityColor(priority)} px-3 py-1 rounded-full`}
         >
           {priority} Priority
         </div>
       </div>
       <div
-        className={`px-4 border-l-[3px] border-gray-500/10 ${status === "In Progress" ? "border-cyan-500" : status === "Completed" ? "border-indigo-500" : "border-violet-500"}`}
+        className={`px-4 mt-5 border-l-[3px] border-black/10 ${status === "In Progress" ? "border-tealcore" : status === "Completed" ? "border-success" : "border-primary"}`}
       >
-        <p className="text-sm font-medium text-gray-800 mt-8 line-clamp-2">
+        <p className="text-base font-extrabold text-ink line-clamp-2 group-hover:text-primary transition dark:text-white">
           {title}
         </p>
-        <p className="text-xs text-gray-500 mt-1.5 line-clamp-2 leading-[18px]">
+        <p className="text-xs text-ink/55 mt-1.5 line-clamp-2 leading-[18px] dark:text-white/55">
           {description}
         </p>
-        <p className="text-[13px] text-gray-700/80 font-medium my-2 leading-[18px]">
+        <p className="text-[13px] text-ink/70 font-bold my-3 leading-[18px] dark:text-white/70">
           Task Done: {""}{" "}
-          <span className="font-semibold text-gray-700">
+          <span className="font-extrabold text-ink dark:text-white">
             {" "}
             {completedChecklistCount} / {todoChecklist?.length}
           </span>
@@ -92,14 +92,14 @@ const TaskCard: FC<TaskCardProps> = ({ task, onTaskClick }) => {
       <div className="px-4">
         <div className="flex items-center justify-between my-1">
           <div>
-            <label className="text-xs text-gray-500">Start Date</label>
-            <p className="text-[13px] font-medium text-gray-900">
+            <label className="text-xs font-semibold text-ink/45 dark:text-white/45">Start Date</label>
+            <p className="text-[13px] font-extrabold text-ink dark:text-white">
               {moment(createdAt).format("Do MM YYYY")}
             </p>
           </div>
           <div>
-            <label className="text-xs text-gray-500">Due Date</label>
-            <p className="text-[13px] font-medium text-gray-900">
+            <label className="text-xs font-semibold text-ink/45 dark:text-white/45">Due Date</label>
+            <p className="text-[13px] font-extrabold text-ink dark:text-white">
               {moment(dueDate).format("Do MM YYYY")}
             </p>
           </div>
@@ -110,9 +110,9 @@ const TaskCard: FC<TaskCardProps> = ({ task, onTaskClick }) => {
             maxVisible={3}
           />
           {attachments && attachments?.length > 0 && (
-            <div className="flex items-center gap-2 bg-blue-50 px-2 py-1.5 rounded-lg">
+            <div className="flex items-center gap-2 bg-primary/10 px-2 py-1.5 rounded-lg">
               <LuPaperclip className="text-primary" />{" "}
-              <span className="text-sm text-gray-900">
+              <span className="text-sm font-bold text-ink dark:text-white">
                 {attachments.length}
               </span>
             </div>

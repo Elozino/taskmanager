@@ -26,7 +26,7 @@ const renderWithRouter = (ui: React.ReactElement) => {
 describe("Login", () => {
   it("renders the welcome heading", () => {
     renderWithRouter(<Login />);
-    expect(screen.getByText("Welcome Back")).toBeInTheDocument();
+    expect(screen.getByText("Welcome back")).toBeInTheDocument();
   });
 
   it("renders email and password inputs", () => {
@@ -39,18 +39,18 @@ describe("Login", () => {
 
   it("renders the login button", () => {
     renderWithRouter(<Login />);
-    expect(screen.getByRole("button", { name: /login/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /launch dashboard/i })).toBeInTheDocument();
   });
 
   it("renders sign up link", () => {
     renderWithRouter(<Login />);
-    expect(screen.getByText("SignUp")).toHaveAttribute("href", "/signup");
+    expect(screen.getByText("Create one")).toHaveAttribute("href", "/signup");
   });
 
   it("shows validation error when form is submitted empty", async () => {
     const user = userEvent.setup();
     renderWithRouter(<Login />);
-    await user.click(screen.getByRole("button", { name: /login/i }));
+    await user.click(screen.getByRole("button", { name: /launch dashboard/i }));
     // Form shows password error first due to display logic
     expect(
       await screen.findByText("Password is required")
@@ -68,7 +68,7 @@ describe("Login", () => {
       screen.getByPlaceholderText("************ min 8 characters"),
       "123"
     );
-    await user.click(screen.getByRole("button", { name: /login/i }));
+    await user.click(screen.getByRole("button", { name: /launch dashboard/i }));
     expect(
       await screen.findByText("Password must be at least 8 characters")
     ).toBeInTheDocument();
@@ -78,7 +78,7 @@ describe("Login", () => {
   it("does not call mutateAsync when form is invalid", async () => {
     const user = userEvent.setup();
     renderWithRouter(<Login />);
-    await user.click(screen.getByRole("button", { name: /login/i }));
+    await user.click(screen.getByRole("button", { name: /launch dashboard/i }));
     await screen.findByText("Password is required");
     expect(mockMutateAsync).not.toHaveBeenCalled();
   });
@@ -95,7 +95,7 @@ describe("Login", () => {
       screen.getByPlaceholderText("************ min 8 characters"),
       "password123"
     );
-    await user.click(screen.getByRole("button", { name: /login/i }));
+    await user.click(screen.getByRole("button", { name: /launch dashboard/i }));
     expect(mockMutateAsync).toHaveBeenCalledWith({
       email: "test@test.com",
       password: "password123",

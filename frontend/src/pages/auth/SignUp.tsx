@@ -36,8 +36,9 @@ const SignUp = () => {
   return (
     <AuthLayout>
       <div className='lg:w-[100%] h-auto md:h-full mt-10 md:mt-0 flex flex-col justify-center'>
-        <h3 className=' text-xl font-semibold text-black'>Create an account</h3>
-        <p className='text-xs text-slate-700 mt-4 mb-6'>Join us today by entering your details</p>
+        <p className='text-xs font-extrabold uppercase text-primary'>Join StellarOps</p>
+        <h3 className='mt-3 text-3xl font-extrabold text-ink dark:text-white'>Create your command profile</h3>
+        <p className='text-sm text-ink/55 mt-2 mb-6 dark:text-white/55'>Set up your workspace identity and start moving work with clarity.</p>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <ImageSelector
@@ -85,8 +86,8 @@ const SignUp = () => {
             SIGN UP
           </button>
 
-          <p className='text-[13px] text-slate-800 mt-3'>Already have an account?{' '}
-            <Link to="/login" className='font-medium text-primary underline'>Login</Link>
+          <p className='text-[13px] text-ink/70 mt-3 dark:text-white/70'>Already have an account?{' '}
+            <Link to="/login" className='font-extrabold text-primary underline'>Login</Link>
           </p>
         </form>
       </div>

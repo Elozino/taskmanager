@@ -8,19 +8,26 @@ interface ProgressProps {
 const getColor = (status: string) => {
   switch (status) {
     case "In Progress":
-      return "text-cyan-500 bg-cyan-500 border border-cyan-500/10";
+      return "#14B8A6";
     case "Completed":
-      return "text-indigo-500 bg-indigo-500 border border-indigo-500/10";
+      return "#22C55E";
     default:
-      return "text-violet-500 bg-violet-500 border border-violet-500/10";
+      return "#6C5CE7";
   }
 };
 
 const Progress: FC<ProgressProps> = ({ progress, status }) => {
   return (
-    <div className="w-full bg-gray-200 rounded-full h-1.5">
+    <div
+      className="w-full bg-black/10 rounded-full h-2 overflow-hidden"
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.min(Math.max(progress || 0, 0), 100)}
+    >
       <div
-        className={`w-[${progress}%] ${getColor(status)} h-1.5 rounded-full text-center  text-xs font-medium`}
+        className="h-2 rounded-full transition-all"
+        style={{ width: `${Math.min(Math.max(progress || 0, 0), 100)}%`, backgroundColor: getColor(status) }}
       ></div>
     </div>
   );

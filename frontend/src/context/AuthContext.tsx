@@ -3,11 +3,11 @@ import { getItem, removeItem, setItem } from '@/config/storage';
 import { GetProfileResponse, useGetProfile } from '@/service/hooks/auth.service';
 import React, { PropsWithChildren, useEffect, useState } from 'react'
 
-export type User = GetProfileResponse & { token: string, role: string }
+export type User = GetProfileResponse & { token?: string, role: string }
 interface IAuthContext {
   user: User | null,
   appLoading: boolean,
-  updateUser: (userData: GetProfileResponse & { token: string }) => void,
+  updateUser: (userData: GetProfileResponse & { token?: string }) => void,
   clearUser: () => void;
 }
 const AuthContextBase = React.createContext<IAuthContext | null>(null)
@@ -34,9 +34,11 @@ const AuthContext = ({ children }: PropsWithChildren) => {
     }
   }, [data, user])
 
-  const updateUser = (userData: GetProfileResponse & { token: string }) => {
+  const updateUser = (userData: GetProfileResponse & { token?: string }) => {
     setUser(userData);
-    setItem('token', userData.token);
+    if (userData.token) {
+      setItem('token', userData.token);
+    }
   }
 
   const clearUser = () => {
