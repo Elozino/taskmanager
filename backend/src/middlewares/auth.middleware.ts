@@ -15,7 +15,7 @@ const protect = async (req: Request, res: Response, next: NextFunction) => {
       if (!user) {
         res.status(404).json({ message: "User not found" });
       }
-      (req as any).user = user;
+      req.user = user;
       next();
     } else {
       res.status(401).json({ message: "Not authorized,no token" });
@@ -29,7 +29,7 @@ const protect = async (req: Request, res: Response, next: NextFunction) => {
 
 // admin only routes
 const adminOnly = async (req: Request, res: Response, next: NextFunction) => {
-  const user = (req as any).user;
+  const user = req.user;
 
   if (user?.role === "admin") {
     next();

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import express from "express";
+import express, { Request, Response, NextFunction } from "express";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 
@@ -18,7 +18,7 @@ const createApp = () => {
   const app = express();
   app.use(express.json());
 
-  const authMiddleware = async (req: any, res: any, next: any) => {
+  const authMiddleware = async (req: Request, res: Response, next: NextFunction) => {
     const token = req.headers.authorization?.split(" ")[1];
     if (!token) {
       res.status(401).json({ message: "Not authorized" });

@@ -36,7 +36,7 @@ const createApp = () => {
           res.status(404).json({ message: "User not found" });
           return;
         }
-        (req as any).user = user;
+        req.user = user;
         next();
       });
     } catch {
@@ -56,7 +56,7 @@ const createApp = () => {
           res.status(404).json({ message: "User not found" });
           return;
         }
-        (req as any).user = user;
+        req.user = user;
         next();
       });
     } catch {
