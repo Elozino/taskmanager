@@ -44,20 +44,24 @@ const Profile = () => {
   }, [reset, user]);
 
   const onSubmit = async (data: UpdateProfilePayload) => {
-    let profileImageUrl = user?.profileImageUrl ?? null;
+    try {
+      let profileImageUrl = user?.profileImageUrl ?? null;
 
-    if (image) {
-      const uploadResponse = await uploadImage(image);
-      profileImageUrl = uploadResponse.imageUrl;
+      if (image) {
+        const uploadResponse = await uploadImage(image);
+        profileImageUrl = uploadResponse.imageUrl;
+      }
+
+      await updateProfile({
+        ...data,
+        password: data.password?.trim() ? data.password : undefined,
+        profileImageUrl,
+      });
+
+      setImage(undefined);
+    } catch {
+      // Mutation hooks already surface the user-facing error toast.
     }
-
-    await updateProfile({
-      ...data,
-      password: data.password?.trim() ? data.password : undefined,
-      profileImageUrl,
-    });
-
-    setImage(undefined);
   };
 
   return (

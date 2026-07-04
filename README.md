@@ -47,13 +47,12 @@ taskmanager/
 ├── backend/                           # Express + MongoDB API
 │   └── src/
 │       ├── __tests__/                 # Vitest + Supertest + mongodb-memory-server tests
-│       ├── config/                    # db.ts (MongoDB connection)
+│       ├── config/                    # db.ts, cloudinary.ts
 │       ├── controllers/               # auth, task, user, report controllers
 │       ├── middlewares/               # auth.middleware (JWT + role check), upload.middleware (multer)
 │       ├── models/                    # user.model, task.model (Mongoose schemas)
 │       ├── routes/                    # auth, task, user, report routes
 │       ├── types/                     # jwt.types, user.types
-│       ├── uploads/                   # Profile images (multer storage)
 │       └── index.ts                   # Express server entry point
 │   └── vitest.config.ts
 ```
@@ -77,7 +76,7 @@ taskmanager/
 ### Auth
 - JWT-based login / signup (30-day token expiry)
 - Admin registration via 6-digit invite token
-- Profile image upload
+- Cloudinary-backed profile image upload
 
 ### Cross-cutting
 - Role-based route protection
@@ -93,7 +92,7 @@ taskmanager/
 | Layer | Technology |
 |---|---|
 | Frontend | React 19, TypeScript, Vite 6, Tailwind CSS 4, Recharts, react-hook-form, react-hot-toast, TanStack Query 5, react-router-dom 7 |
-| Backend | Express 5, TypeScript, Mongoose 8, bcryptjs, jsonwebtoken, multer, exceljs |
+| Backend | Express 5, TypeScript, Mongoose 8, bcryptjs, jsonwebtoken, multer, Cloudinary upload API, exceljs |
 | Database | MongoDB |
 | Testing | Vitest, @testing-library/react, @testing-library/jest-dom, @testing-library/user-event, msw, jsdom (frontend) / Supertest, mongodb-memory-server (backend) |
 
@@ -138,6 +137,10 @@ JWT_SECRET=your-secret-key
 ADMIN_INVITE_TOKEN=123456
 PORT=5000
 CLIENT_URL=http://localhost:5173
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+CLOUDINARY_FOLDER=stellarops/profiles
 ```
 
 ### 4. Start development servers
@@ -183,6 +186,10 @@ MONGO_URI=mongodb+srv://...
 JWT_SECRET=replace-with-a-long-random-secret
 ADMIN_INVITE_TOKEN=123456
 CLIENT_URL=https://your-frontend-domain.com
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+CLOUDINARY_FOLDER=stellarops/profiles
 ```
 
 ### Deploy Frontend to Vercel
@@ -211,11 +218,11 @@ Set `VITE_API_BASE_URL` in Netlify Site Settings.
 
 Create a separate Vercel project for the `backend` folder or set the Vercel Root Directory to `backend`. The `backend/vercel.json` config routes all API requests to the Express app.
 
-Set `MONGO_URI`, `JWT_SECRET`, `ADMIN_INVITE_TOKEN`, and `CLIENT_URL` in the backend Vercel project.
+Set `MONGO_URI`, `JWT_SECRET`, `ADMIN_INVITE_TOKEN`, `CLIENT_URL`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and optionally `CLOUDINARY_FOLDER` in the backend Vercel project.
 
 ### Important Upload Note
 
-The current image upload uses local `multer` disk storage. On serverless hosts like Vercel, uploaded files are not durable. For production profile images, use a persistent storage provider such as Cloudinary, S3, UploadThing, or similar.
+Profile uploads are sent from the browser to the backend, then uploaded to Cloudinary with a signed server-side request. The frontend still receives an `imageUrl` and does not need Cloudinary secrets.
 
 ---
 

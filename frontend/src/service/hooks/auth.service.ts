@@ -140,8 +140,13 @@ export const useUpdateProfile = () => {
   });
 };
 
+interface UploadImageResponse {
+  imageUrl: string;
+  publicId?: string;
+}
+
 export const useUploadImage = () => {
-  return useCustomTanstackMutation<{ imageUrl: string }, Error, File>({
+  return useCustomTanstackMutation<UploadImageResponse, Error, File>({
     mutationFn: async (image) => {
       const formData = new FormData();
       formData.append("image", image);
@@ -149,9 +154,6 @@ export const useUploadImage = () => {
         method: "POST",
         url: ENDPOINTS.IMAGE.UPLOAD_IMAGE,
         data: formData,
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
       });
     },
     onError: (error) => {

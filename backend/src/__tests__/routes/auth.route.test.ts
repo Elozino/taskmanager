@@ -1,10 +1,16 @@
-import { describe, it, expect } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import express from "express";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 
 process.env.JWT_SECRET = "test-secret";
 process.env.ADMIN_INVITE_TOKEN = "test-token";
+
+const uploadImageToCloudinaryMock = vi.hoisted(() => vi.fn());
+
+vi.mock("@/config/cloudinary", () => ({
+  uploadImageToCloudinary: uploadImageToCloudinaryMock,
+}));
 
 import userModel from "@/models/user.model";
 import authRoute from "@/routes/auth.route";
@@ -32,6 +38,10 @@ const generateToken = (userId: string) => {
 
 describe("Auth Routes", () => {
   const app = createApp();
+
+  beforeEach(() => {
+    uploadImageToCloudinaryMock.mockReset();
+  });
 
   describe("POST /api/auth/register", () => {
     it("registers a new user via route", async () => {
@@ -98,6 +108,40 @@ describe("Auth Routes", () => {
     it("returns 401 without token via route", async () => {
       const res = await request(app).get("/api/auth/profile");
       expect(res.status).toBe(401);
+    });
+  });
+
+  describe("POST /api/auth/upload-image", () => {
+    it("uploads an image to Cloudinary via route", async () => {
+      uploadImageToCloudinaryMock.mockResolvedValue({
+        imageUrl: "https://res.cloudinary.com/demo/image/upload/avatar.png",
+        publicId: "stellarops/profiles/avatar",
+      });
+
+      const res = await request(app)
+        .post("/api/auth/upload-image")
+        .attach("image", Buffer.from("fake-image"), {
+          filename: "avatar.png",
+          contentType: "image/png",
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({
+        imageUrl: "https://res.cloudinary.com/demo/image/upload/avatar.png",
+        publicId: "stellarops/profiles/avatar",
+      });
+      expect(uploadImageToCloudinaryMock).toHaveBeenCalledWith({
+        buffer: expect.any(Buffer),
+        mimetype: "image/png",
+      });
+    });
+
+    it("returns 400 when no image is uploaded", async () => {
+      const res = await request(app).post("/api/auth/upload-image");
+
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBe("No file uploaded");
+      expect(uploadImageToCloudinaryMock).not.toHaveBeenCalled();
     });
   });
 });

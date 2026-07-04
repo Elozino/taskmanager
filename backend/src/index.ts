@@ -8,7 +8,6 @@ import authRoute from "./routes/auth.route";
 import userRoute from "./routes/user.route";
 import taskRoute from "./routes/task.route";
 import reportRoute from "./routes/report.route";
-import path from "path";
 
 const app = express();
 const defaultAllowedOrigins = [
@@ -57,8 +56,6 @@ app.use("/api/auth", authRoute);
 app.use("/api/tasks", taskRoute);
 app.use("/api/users", userRoute);
 app.use("/api/report", reportRoute);
-
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // start server
 const PORT = process.env.PORT || 5000;
