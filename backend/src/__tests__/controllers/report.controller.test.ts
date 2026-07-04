@@ -26,14 +26,13 @@ const createTestUser = (overrides = {}) =>
     ...overrides,
   });
 
-const binaryParser = (res: any, callback: (err: Error | null, body: Buffer) => void) => {
-  res.setEncoding("binary");
-  let data = "";
-  res.on("data", (chunk: string) => {
-    data += chunk;
+const binaryParser = (res: request.Response, callback: (err: Error | null, body: Buffer) => void) => {
+  const chunks: Buffer[] = [];
+  res.on("data", (chunk: Buffer) => {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
   });
   res.on("end", () => {
-    callback(null, Buffer.from(data, "binary"));
+    callback(null, Buffer.concat(chunks));
   });
 };
 
@@ -42,7 +41,10 @@ const getBinary = (app: express.Express, path: string) =>
 
 const loadWorksheet = async (buffer: Buffer, sheetName: string) => {
   const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(buffer as any);
+  // exceljs's bundled Buffer type predates the generic Buffer<ArrayBufferLike>
+  // this project's @types/node declares, so the two Buffer types are
+  // structurally incompatible even though they're the same at runtime.
+  await workbook.xlsx.load(buffer as unknown as Parameters<typeof workbook.xlsx.load>[0]);
   return workbook.getWorksheet(sheetName)!;
 };
 
