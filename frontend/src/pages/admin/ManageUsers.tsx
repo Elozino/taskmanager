@@ -4,10 +4,11 @@ import { useDownloadUsersReport } from "@/service/hooks/report.service";
 import { LuFileSpreadsheet } from "react-icons/lu";
 import UserCard from "@/components/cards/UserCard";
 import { useAuthContext } from "@/context/AuthContext";
+import { EmptyState, ErrorState, LoadingState } from "@/components/states/AsyncState";
 
 const ManageUsers = () => {
   const { user: currentUser } = useAuthContext();
-  const { data: users, isLoading, isError, error } = useGetAllUsers();
+  const { data: users, isLoading, isError, error, refetch } = useGetAllUsers();
   const { mutate: handleDownloadReport } = useDownloadUsersReport();
   const { mutate: updateUserRole, isPending: isUpdatingRole } =
     useUpdateUserRole();
@@ -31,19 +32,24 @@ const ManageUsers = () => {
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-          </div>
+          <LoadingState
+            className="mt-4"
+            title="Loading team members"
+            description="Fetching crew readiness and task ownership."
+          />
         ) : isError ? (
-          <div className="flex items-center justify-center py-20">
-            <p className="text-red-500 text-sm">
-              {(error as any)?.message || "Failed to load users"}
-            </p>
-          </div>
+          <ErrorState
+            className="mt-4"
+            title="Team members could not load"
+            description={(error as any)?.message || "Failed to load users"}
+            onAction={() => refetch()}
+          />
         ) : !users?.length ? (
-          <div className="flex items-center justify-center py-20">
-            <p className="text-gray-500 text-sm">No users found</p>
-          </div>
+          <EmptyState
+            className="mt-4"
+            title="No users found"
+            description="New members will appear here after they join the workspace."
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
             {users.map((user) => (

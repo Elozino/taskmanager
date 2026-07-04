@@ -18,6 +18,7 @@ import AttachmentsInput from "@/components/inputs/AttachmentsInput";
 import moment from "moment";
 import Modal from "@/components/modals/Modal";
 import DeleteAlert from "@/components/layouts/DeleteAlert";
+import { ErrorState, LoadingState } from "@/components/states/AsyncState";
 
 type TaskFormData = {
   title: string;
@@ -66,6 +67,7 @@ const CreateTask = () => {
     isLoading: isTaskLoading,
     isError: isTaskError,
     error: taskError,
+    refetch: refetchTask,
   } = useGetTaskById(taskId);
 
   useEffect(() => {
@@ -120,9 +122,11 @@ const CreateTask = () => {
   if (taskId && isTaskLoading) {
     return (
       <DashboardLayout activeMenu="Create Task">
-        <div className="mt-5 flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-        </div>
+        <LoadingState
+          className="mt-5"
+          title="Loading task"
+          description="Fetching task details so you can continue editing."
+        />
       </DashboardLayout>
     );
   }
@@ -130,11 +134,12 @@ const CreateTask = () => {
   if (taskId && isTaskError) {
     return (
       <DashboardLayout activeMenu="Create Task">
-        <div className="mt-5 flex items-center justify-center py-20">
-          <p className="text-red-500 text-sm">
-            {(taskError as any)?.message || "Failed to load task"}
-          </p>
-        </div>
+        <ErrorState
+          className="mt-5"
+          title="Task could not load"
+          description={(taskError as any)?.message || "Failed to load task"}
+          onAction={() => refetchTask()}
+        />
       </DashboardLayout>
     );
   }

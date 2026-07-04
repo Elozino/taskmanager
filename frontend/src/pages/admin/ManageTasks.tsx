@@ -5,6 +5,7 @@ import { useGetTasks } from "../../service/hooks/task.service";
 import { LuFileSpreadsheet } from "react-icons/lu";
 import TaskStatusTabs from "@/components/tabs/TaskStatusTabs";
 import TaskCard from "@/components/cards/TaskCard";
+import { EmptyState, ErrorState, LoadingState } from "@/components/states/AsyncState";
 import type { Task } from "../../service/hooks/task.service";
 import { useDownloadTasksReport } from "../../service/hooks/report.service";
 
@@ -17,6 +18,7 @@ const ManageTasks = () => {
     isLoading,
     isError,
     error,
+    refetch,
   } = useGetTasks({
     status: filterState === "All" ? "" : filterState,
   });
@@ -76,19 +78,24 @@ const ManageTasks = () => {
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-          </div>
+          <LoadingState
+            className="mt-4"
+            title="Loading tasks"
+            description="Fetching the latest operations board."
+          />
         ) : isError ? (
-          <div className="flex items-center justify-center py-20">
-            <p className="text-red-500 text-sm">
-              {(error as any)?.message || "Failed to load tasks"}
-            </p>
-          </div>
+          <ErrorState
+            className="mt-4"
+            title="Tasks could not load"
+            description={(error as any)?.message || "Failed to load tasks"}
+            onAction={() => refetch()}
+          />
         ) : !allTasks?.tasks?.length ? (
-          <div className="flex items-center justify-center py-20">
-            <p className="text-gray-500 text-sm">No tasks found</p>
-          </div>
+          <EmptyState
+            className="mt-4"
+            title="No tasks found"
+            description="Try another status filter or create a new task."
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
             {allTasks.tasks.map((task) => (

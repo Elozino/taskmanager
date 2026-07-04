@@ -1,4 +1,7 @@
-export const BASE_URL = "http://localhost:8080/api";
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api";
+
+export const BASE_URL = API_BASE_URL.replace(/\/$/, "");
 
 export const ENDPOINTS = {
   AUTH: {

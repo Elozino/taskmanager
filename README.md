@@ -124,6 +124,12 @@ cd ../backend && pnpm install
 
 ### 3. Configure environment
 
+Create `frontend/.env`:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000/api
+```
+
 Create `backend/.env`:
 
 ```env
@@ -152,9 +158,64 @@ The frontend runs on `http://localhost:5173` and connects to the backend at `htt
 # Frontend (65 tests)
 cd frontend && pnpm test
 
-# Backend (33 tests)
+# Backend (37 tests)
 cd backend && pnpm test
 ```
+
+---
+
+## Deployment
+
+This repo is configured for frontend deployment on either **Vercel** or **Netlify**. The Express API can be deployed separately as a Node service; it also includes a backend-specific Vercel config if you want to host the API on Vercel too.
+
+### Required Environment Variables
+
+Frontend:
+
+```env
+VITE_API_BASE_URL=https://your-api-domain.com/api
+```
+
+Backend:
+
+```env
+MONGO_URI=mongodb+srv://...
+JWT_SECRET=replace-with-a-long-random-secret
+ADMIN_INVITE_TOKEN=123456
+CLIENT_URL=https://your-frontend-domain.com
+```
+
+### Deploy Frontend to Vercel
+
+Use the repo root as the Vercel project root. The root `vercel.json` is already configured to:
+
+- install dependencies in `frontend`
+- run `pnpm build`
+- publish `frontend/dist`
+- rewrite SPA routes to `index.html`
+
+Set `VITE_API_BASE_URL` in Vercel Project Settings.
+
+### Deploy Frontend to Netlify
+
+Use the repo root. The root `netlify.toml` is configured with:
+
+- base: `frontend`
+- build command: `pnpm build`
+- publish directory: `frontend/dist`
+- SPA fallback redirects
+
+Set `VITE_API_BASE_URL` in Netlify Site Settings.
+
+### Deploy Backend to Vercel
+
+Create a separate Vercel project for the `backend` folder or set the Vercel Root Directory to `backend`. The `backend/vercel.json` config routes all API requests to the Express app.
+
+Set `MONGO_URI`, `JWT_SECRET`, `ADMIN_INVITE_TOKEN`, and `CLIENT_URL` in the backend Vercel project.
+
+### Important Upload Note
+
+The current image upload uses local `multer` disk storage. On serverless hosts like Vercel, uploaded files are not durable. For production profile images, use a persistent storage provider such as Cloudinary, S3, UploadThing, or similar.
 
 ---
 
@@ -178,6 +239,7 @@ cd backend && pnpm test
 | PUT | `/api/tasks/:id/todo` | Protected | Update checklist |
 | GET | `/api/users` | Admin | List members |
 | GET | `/api/users/:id` | Protected | Get user |
+| PATCH | `/api/users/:id/role` | Admin | Grant or remove admin access |
 | DELETE | `/api/users/:id` | Admin | Delete user |
 | GET | `/api/report/export/tasks` | Admin | Export tasks .xlsx |
 | GET | `/api/report/export/users` | Admin | Export users .xlsx |

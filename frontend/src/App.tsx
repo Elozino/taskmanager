@@ -1,7 +1,6 @@
 import {
   BrowserRouter,
   Navigate,
-  Outlet,
   Route,
   Routes,
 } from "react-router-dom";
@@ -11,6 +10,7 @@ import { CreateTask, Dashboard, ManageTasks, ManageUsers } from "./pages/admin";
 import { MyTasks, UserDashboard, ViewTaskDetails } from "./pages/user";
 import { useAuthContext } from "./context/AuthContext";
 import Profile from "./pages/Profile";
+import { LoadingState } from "./components/states/AsyncState";
 
 function App() {
   return (
@@ -47,7 +47,16 @@ export default App;
 const Root = () => {
   const { user, appLoading } = useAuthContext();
 
-  if (appLoading) <Outlet />;
+  if (appLoading) {
+    return (
+      <main className="min-h-screen bg-mist p-6 dark:bg-[#0b0d14]">
+        <LoadingState
+          title="Preparing StellarOps"
+          description="Checking your session and loading your workspace."
+        />
+      </main>
+    );
+  }
 
   if (!user) return <Navigate to="/login" />;
 

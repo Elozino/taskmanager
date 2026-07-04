@@ -7,6 +7,7 @@ import InfoCard from "@/components/cards/InfoCard";
 import CustomBarChart from "@/components/charts/bar/CustomBarChart";
 import CustomPieChart from "@/components/charts/pie/CustomPieChart";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
+import { ErrorState, LoadingState } from "@/components/states/AsyncState";
 import { useGetUserDashboardTasks } from "@/service/hooks/task.service";
 import TaskListTable from "@/components/tables/TaskListTable";
 import { LuArrowRight } from "react-icons/lu";
@@ -14,7 +15,7 @@ import { LuArrowRight } from "react-icons/lu";
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user } = useAuthContext();
-  const { data, isLoading, isError, error } = useGetUserDashboardTasks();
+  const { data, isLoading, isError, error, refetch } = useGetUserDashboardTasks();
 
   const chartData = useMemo(() => {
     const taskDistribution = data?.chart?.taskDistribution;
@@ -45,9 +46,11 @@ const Dashboard = () => {
   if (isLoading) {
     return (
       <DashboardLayout activeMenu="Dashboard">
-        <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-        </div>
+        <LoadingState
+          className="my-5"
+          title="Loading your orbit"
+          description="Fetching your assigned work and task health."
+        />
       </DashboardLayout>
     );
   }
@@ -55,11 +58,12 @@ const Dashboard = () => {
   if (isError) {
     return (
       <DashboardLayout activeMenu="Dashboard">
-        <div className="flex items-center justify-center py-20">
-          <p className="text-red-500 text-sm">
-            {(error as any)?.message || "Failed to load dashboard data"}
-          </p>
-        </div>
+        <ErrorState
+          className="my-5"
+          title="Dashboard could not load"
+          description={(error as any)?.message || "Failed to load dashboard data"}
+          onAction={() => refetch()}
+        />
       </DashboardLayout>
     );
   }

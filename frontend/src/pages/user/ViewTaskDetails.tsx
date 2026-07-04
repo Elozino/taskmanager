@@ -1,5 +1,6 @@
 import AvatarGroup from "@/components/avatar/AvatarGroup";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
+import { EmptyState, ErrorState, LoadingState } from "@/components/states/AsyncState";
 import {
   useGetTaskById,
   useUpdateTaskChecklist,
@@ -25,7 +26,7 @@ const getStatusTagColor = (status: string) => {
 const ViewTaskDetails: FC = () => {
   const { id } = useParams();
 
-  const { data: task, isLoading, isError, error } = useGetTaskById(id!);
+  const { data: task, isLoading, isError, error, refetch } = useGetTaskById(id!);
 
   const { mutate: updateTodoChecklist } = useUpdateTaskChecklist();
 
@@ -55,9 +56,11 @@ const ViewTaskDetails: FC = () => {
   if (isLoading) {
     return (
       <DashboardLayout activeMenu="Task Details">
-        <div className="mt-5 flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-        </div>
+        <LoadingState
+          className="mt-5"
+          title="Loading task details"
+          description="Fetching checklist, attachments, and ownership."
+        />
       </DashboardLayout>
     );
   }
@@ -65,11 +68,12 @@ const ViewTaskDetails: FC = () => {
   if (isError) {
     return (
       <DashboardLayout activeMenu="Task Details">
-        <div className="mt-5 flex items-center justify-center py-20">
-          <p className="text-red-500 text-sm">
-            {(error as any)?.message || "Failed to load task details"}
-          </p>
-        </div>
+        <ErrorState
+          className="mt-5"
+          title="Task details could not load"
+          description={(error as any)?.message || "Failed to load task details"}
+          onAction={() => refetch()}
+        />
       </DashboardLayout>
     );
   }
@@ -77,9 +81,11 @@ const ViewTaskDetails: FC = () => {
   if (!task) {
     return (
       <DashboardLayout activeMenu="Task Details">
-        <div className="mt-5 flex items-center justify-center py-20">
-          <p className="text-gray-500 text-sm">Task not found</p>
-        </div>
+        <EmptyState
+          className="mt-5"
+          title="Task not found"
+          description="This task may have been deleted or moved."
+        />
       </DashboardLayout>
     );
   }

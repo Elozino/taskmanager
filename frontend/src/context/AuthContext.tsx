@@ -16,7 +16,7 @@ const AuthContext = ({ children }: PropsWithChildren) => {
   const [user, setUser] = useState<User | null>(null);
   const [appLoading, setAppLoading] = useState(true);
 
-  const { data } = useGetProfile();
+  const { data, isError } = useGetProfile();
 
   useEffect(() => {
     if (user) return;
@@ -31,8 +31,15 @@ const AuthContext = ({ children }: PropsWithChildren) => {
     if (data) {
       setUser(data);
       setAppLoading(false);
+      return;
     }
-  }, [data, user])
+
+    if (isError) {
+      setUser(null);
+      removeItem('token');
+      setAppLoading(false);
+    }
+  }, [data, isError, user])
 
   const updateUser = (userData: GetProfileResponse & { token?: string }) => {
     setUser(userData);
