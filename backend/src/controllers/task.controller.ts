@@ -341,6 +341,7 @@ const updateTaskStatus = async (req: Request, res: Response) => {
         res
           .status(403)
           .json({ message: "You are not authorized to update this task" });
+        return;
       }
       task.status = req.body.status;
 
@@ -349,7 +350,10 @@ const updateTaskStatus = async (req: Request, res: Response) => {
         task.progress = 100;
       }
 
-      await task.save();
+      const updatedTask = await task.save();
+      res
+        .status(200)
+        .json({ message: "Task status updated successfully", updatedTask });
     }
   } catch (error) {
     res.status(500).json({ message: "Server error", error });

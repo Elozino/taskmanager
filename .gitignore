@@ -28,3 +28,6 @@ dist-ssr
 backend/node_modules
 frontend/node_modules
 .env
+
+# Uploaded files (images go to Cloudinary)
+backend/src/uploads/
